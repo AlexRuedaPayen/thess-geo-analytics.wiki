@@ -72,3 +72,44 @@
 </ul>
 
 <hr>
+
+_run_group(label,folders,max_scenes,max_scenes,enable_cloud_masking,verbose)
+
+Goal : Create for every group (folders that are under the same job label -month or quarter) a NDVI raster for the whole AOI, write this raster and return the raster path, the meta_json_path and some information dictionary for the log dataframes to ingest (using locks)
+
+
+- max_scenes is used to cap the number of scene analysed (is that really useful? right now not that much as we have sparse density for every job given the disk and CPU/GPU limitations)
+- **create the output tiff (very important to define a base)**
+- create a list of directory containing all the rasters labeled under their ID + folder paths
+- skip all scenes that don't have B04 (red) and B08 (near-infra red : critical)
+- store the tiffs into scene (calling _first_tif)
+- raise error (which will be catched and written in log dataframe) if no scene has been used : no one had both valid B04 and B08
+- define the storage path for output using nomenclature ndvi_{label}_{self.aoi_id}.tif
+- define a profile for raster output : its metadata (so that we can read it, fotr instance given that it is tioled for RAM usage optimization)
+- initialize the following stats for output raster to check that it has been procesed normally (useful for debug) : global_min; global_max, neg_count, valiud_count... (npote: one of the biggest issue I had was non-negative rasters => this is to make sure that it doesn't happen)
+
+Window/block treatement
+
+- we now use rasterio.windows.trasnform to write by block in the output raster => RAM optimization , this is less RAM expensive so it will work even with very limited RAM)
+- loop over all windows in the raster defined in target/profile
+- adjust AOI mask to windows
+- loop over all scenes (note : we can add TQDM here like in window loop although it didn't work => need to fix this for better CLI-UX)
+    - define win_transform : a fucntion that match coordinates of the target window to pixels 
+    - initialize numPy matrices the size of the window
+     - reproject RED/B04 and NIR/B08 to the correct window : mapping to the correct target CRS and window pixel-to-coordinate -win_trasnform- (expensive operation) => important nodata is np.nan and the resampling is the nearest...
+       - use our NDVI processor function to compute NDVI between B04 and B08 bands
+     - cloud masking (IMPORTANT) : do the same reprojection procedss, then use our build_invalid_mask_from_scl to write mask clouds as nodata (treadted as invalid)
+      - clouds are masked
+     - areas outside aoi is masked using also np.nan
+     - quits if everything in the scene is NaN
+
+
+
+
+
+
+
+
+
+
+

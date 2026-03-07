@@ -545,3 +545,31 @@ multiple NDVI rasters from the same month / quarter across years
 </pre>
 
 <hr>
+
+_read_ndvi_with_profile(comp_path, params)
+
+Goal : Read NDVI raster as float32, converting nodata → NaN.
+        Returns (array, nodata_value) #nodata_value for a later check  
+
+
+_read_ndvi_as_float(clim_path,params)
+
+Goal : extract .tiff into NumPy array and profule
+
+Note : we'd be better generalizing in future version of the code this function, as it looks like it can be reused throughout our project
+
+...same logic applies for _write_climatology_geotiff nad _write_anomaly_geotiff
+
+
+
+
+
+build_anomaly_for_period(lbale;comp_path,clim_path,cogs_dir)
+
+goal : for each peiod cogs (median of all observation we downloaded ovcer the period) we will substract eacg pixel NDVI value by its mean over the the period of the year (climatology). As a result we will have an anomaly time serie.
+
+- decompose climatology and ndvi aggregated composite into array and profile
+- check that there is a match between the climatology and the ndvi aggregated compite shapes
+- substarct the two arrays
+- rewrite with the new profiles the new tiff with both the narray and the profile
+

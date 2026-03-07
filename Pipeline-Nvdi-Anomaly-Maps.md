@@ -92,9 +92,7 @@ Additional preview outputs in <code>outputs/figures/</code>:
 </p>
 
 <ul>
-
 <li><code>ndvi_anomaly_&lt;period&gt;_&lt;aoi_id&gt;_preview.png</code></li>
-
 </ul>
 
 <p>
@@ -118,13 +116,9 @@ The idea is:
 </p>
 
 <ul>
-
-<li>group rasters by <b>month of year</b> or <b>quarter of year</b></li>
-
+<li>group rasters by month of year or quarter of year</li>
 <li>compute a pixel-wise median climatology for each month / quarter</li>
-
-<li>then subtract this climatology from each observed period raster to build the anomaly map</li>
-
+<li>subtract this climatology from each observed period raster to build the anomaly map</li>
 </ul>
 
 <p>
@@ -144,7 +138,7 @@ NDVI composites
 <ul>
 
 <li>resolve <code>cogs_dir</code>  
-(personal note: this one changed recently for pipeline tests, so it is worth being careful)</li>
+(personal note: this one changed recently for pipeline tests, so worth being careful)</li>
 
 <li>discover and classify TIFFs into:
 <ul>
@@ -172,9 +166,7 @@ NDVI composites
 <code>_discover_composites(params, cogs_dir)</code>
 </p>
 
-<p>
-Goal:
-</p>
+<p><b>Goal</b></p>
 
 <ul>
 
@@ -209,17 +201,8 @@ Returned dictionaries:
 </p>
 
 <ul>
-
-<li>
-monthly:
-<code>{ "YYYY-MM": (year, month, path) }</code>
-</li>
-
-<li>
-quarterly:
-<code>{ "YYYY-Qn": (year, quarter, path) }</code>
-</li>
-
+<li><code>monthly: { "YYYY-MM": (year, month, path) }</code></li>
+<li><code>quarterly: { "YYYY-Qn": (year, quarter, path) }</code></li>
 </ul>
 
 <hr>
@@ -231,11 +214,8 @@ Two helper functions define output climatology filenames:
 </p>
 
 <ul>
-
 <li><code>_climatology_tif_for_month(...)</code></li>
-
 <li><code>_climatology_tif_for_quarter(...)</code></li>
-
 </ul>
 
 <p>
@@ -243,11 +223,8 @@ They simply build paths like:
 </p>
 
 <ul>
-
 <li><code>ndvi_climatology_median_05_el522.tif</code></li>
-
 <li><code>ndvi_climatology_median_Q2_el522.tif</code></li>
-
 </ul>
 
 <hr>
@@ -266,8 +243,7 @@ Build a dictionary where:
 </ul>
 
 <p>
-Personal note:
-this is the more used version for now.  
+Personal note: this is the more used version for now.  
 The monthly one works almost the same way, but monthly extraction is currently more computationally expensive.
 </p>
 
@@ -311,7 +287,7 @@ The monthly one works almost the same way, but monthly extraction is currently m
 
 <hr>
 
-<h4>Important part — where the TIFF is actually transformed</h4>
+<h3>Important part — where the TIFF is actually transformed</h3>
 
 <p>
 This is the central transformation of the class.
@@ -353,7 +329,7 @@ This new TIFF stores, pixel by pixel, the median NDVI of that quarter across yea
 <ul>
 
 <li>take the first raster of the group as template  
-(personal note: need to be careful here — if a period has no valid representative value, it would be better to catch exceptions more explicitly)</li>
+(personal note: need to be careful here — if one period has no valid representative value, it would be better to catch exceptions more explicitly)</li>
 
 <li>copy its raster profile</li>
 
@@ -365,7 +341,7 @@ This new TIFF stores, pixel by pixel, the median NDVI of that quarter across yea
 <li><code>nodata = params.nodata</code></li>
 <li><code>tiled = True</code></li>
 <li><code>compress = "deflate"</code>  
-→ file compression, I did not investigate it very seriously yet, probably worth studying later</li>
+→ file compression, I did not investigate it very seriously yet, might be worth looking at later</li>
 </ul>
 </li>
 
@@ -382,7 +358,7 @@ This new TIFF stores, pixel by pixel, the median NDVI of that quarter across yea
 <li>ignore noisy warnings when all values are NaN</li>
 <li>stack all arrays</li>
 <li>compute the pixel-wise median with NumPy</li>
-<li>convert NaN back to <code>nodata</code></li>
+<li>convert NaN back to nodata</li>
 <li>write the resulting block to the output raster</li>
 </ul>
 </li>
@@ -403,7 +379,7 @@ This new TIFF stores, pixel by pixel, the median NDVI of that quarter across yea
 <p><b>Goal</b></p>
 
 <p>
-Same general logic as the quarterly climatology, but grouped by <b>month of year</b> instead of quarter.
+Same general logic as the quarterly climatology, but grouped by month of year instead of quarter.
 </p>
 
 <p>
@@ -420,8 +396,7 @@ all February rasters across years
 </pre>
 
 <p>
-Personal note:
-this part is used less at the moment because monthly extraction is more computationally expensive.
+Personal note: this part is used less at the moment because monthly extraction is more computationally expensive.
 </p>
 
 <hr>
@@ -445,16 +420,138 @@ So for example:
 </p>
 
 <ul>
-
 <li><code>ndvi_2022-05_el522.tif</code> is compared to the monthly climatology for May</li>
-
 <li><code>ndvi_2021-Q3_el522.tif</code> is compared to the quarterly climatology for Q3</li>
-
 </ul>
 
 <p>
 The output is a new anomaly TIFF plus a preview PNG.
 </p>
+
+<hr>
+
+<h3><code>_read_ndvi_with_profile(comp_path, params)</code></h3>
+
+<p><b>Goal</b></p>
+
+<p>
+Read an NDVI raster as <code>float32</code>, convert NoData to <code>NaN</code>, and also return the full raster profile.
+</p>
+
+<p>
+Returned values:
+</p>
+
+<ul>
+<li>the raster as a NumPy array</li>
+<li>the updated profile</li>
+</ul>
+
+<p>
+This is useful later because anomaly writing needs both:
+</p>
+
+<ul>
+<li>the pixel values</li>
+<li>the raster metadata / profile to write the new GeoTIFF correctly</li>
+</ul>
+
+<hr>
+
+<h3><code>_read_ndvi_as_float(clim_path, params)</code></h3>
+
+<p><b>Goal</b></p>
+
+<p>
+Extract a TIFF into a NumPy array and return it with its NoData value.
+</p>
+
+<p>
+So this is the lighter version:
+</p>
+
+<ul>
+<li>read raster</li>
+<li>cast to <code>float32</code></li>
+<li>turn NoData into <code>NaN</code></li>
+<li>return array + nodata</li>
+</ul>
+
+<p>
+Personal note: this function looks reusable and should probably be generalized in a future version of the project.
+</p>
+
+<hr>
+
+<h3><code>_write_climatology_geotiff(...)</code> and <code>_write_anomaly_geotiff(...)</code></h3>
+
+<p><b>Goal</b></p>
+
+<p>
+Write a NumPy array back to a proper GeoTIFF using a valid raster profile.
+</p>
+
+<ul>
+
+<li>replace <code>NaN</code> with the configured NoData value</li>
+
+<li>use the profile to preserve:
+<ul>
+<li>CRS</li>
+<li>transform</li>
+<li>band count</li>
+<li>compression</li>
+<li>tiling</li>
+</ul>
+</li>
+
+<li>write the raster to disk</li>
+
+<li>build overviews for GIS visualization</li>
+
+</ul>
+
+<p>
+Same logic applies to both climatology and anomaly writing.
+</p>
+
+<hr>
+
+<h3><code>_build_anomaly_for_period(label, comp_path, clim_path, cogs_dir)</code></h3>
+
+<p><b>Goal</b></p>
+
+<p>
+For each period composite (which is already a median of observations over that period),
+subtract each pixel NDVI value from its climatological value for the same month or quarter.
+</p>
+
+<p>
+As a result, we obtain an anomaly time series in raster form.
+</p>
+
+<p>
+Simplified workflow:
+</p>
+
+<ul>
+
+<li>read the climatology raster into an array</li>
+
+<li>read the aggregated NDVI composite into an array + profile</li>
+
+<li>check that both shapes match  
+(this is important — otherwise subtraction would be meaningless)</li>
+
+<li>subtract the two arrays:
+<pre>anomaly = ndvi_composite - climatology</pre>
+</li>
+
+<li>write the resulting anomaly array to a new GeoTIFF using the output profile</li>
+
+<li>also write a preview PNG for quick inspection</li>
+
+</ul>
 
 <hr>
 
@@ -525,13 +622,9 @@ This class takes already existing NDVI composite rasters and turns them into:
 </p>
 
 <ul>
-
 <li>pixel-wise climatology TIFFs</li>
-
 <li>pixel-wise anomaly TIFFs</li>
-
 <li>preview PNGs</li>
-
 </ul>
 
 <p>
@@ -545,31 +638,3 @@ multiple NDVI rasters from the same month / quarter across years
 </pre>
 
 <hr>
-
-_read_ndvi_with_profile(comp_path, params)
-
-Goal : Read NDVI raster as float32, converting nodata → NaN.
-        Returns (array, nodata_value) #nodata_value for a later check  
-
-
-_read_ndvi_as_float(clim_path,params)
-
-Goal : extract .tiff into NumPy array and profule
-
-Note : we'd be better generalizing in future version of the code this function, as it looks like it can be reused throughout our project
-
-...same logic applies for _write_climatology_geotiff nad _write_anomaly_geotiff
-
-
-
-
-
-build_anomaly_for_period(lbale;comp_path,clim_path,cogs_dir)
-
-goal : for each peiod cogs (median of all observation we downloaded ovcer the period) we will substract eacg pixel NDVI value by its mean over the the period of the year (climatology). As a result we will have an anomaly time serie.
-
-- decompose climatology and ndvi aggregated composite into array and profile
-- check that there is a match between the climatology and the ndvi aggregated compite shapes
-- substarct the two arrays
-- rewrite with the new profiles the new tiff with both the narray and the profile
-

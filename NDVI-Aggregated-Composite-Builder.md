@@ -359,7 +359,24 @@ on machines with limited memory.
 
 <li>If the entire scene window contains only <code>NaN</code> values, the scene contribution is skipped</li>
 
+
 </ul>
+
+- NDVI result are ushed into a list of all scenes in the group (the job)
+- then a median of NDVI is computed (once NDVI is computed instead of taking median of B04/B08 and computing the final NDVI => less impresision as hidtogram of both can have completeley different shapes)
+- warning filtered but we'll need to analyze that in the long run (All-NaN slice encountered) can arise ijn the follwoing context : 
+    - all scenes are cloudy
+    - the area is outside the AOI
+     - all pixels are masked
+     - reprojection created empty coverage (this one is fuzzy for me right now)
+      - cloud masking removed everything
+- get valid pixels, compute stats on them on the window (negative_count, valid_count) to aggregate the pixel for every window
+- write winodw/blmock to disk (using np?float32 for NDVI type band type)
+- build ovberviews for QGiS or other GiS software zoom featuers : not used at this point but could be in the future : use x2, x3, x8, x16 with nearest resampling
+
+
+once each bnlock has been processed: 
+metadataa have been aggregated (essential for log and debugging) and then info are written (essentil to know : ndvi_min, ndvi_max the share of negative ndvi etc.)
 
 <hr>
 

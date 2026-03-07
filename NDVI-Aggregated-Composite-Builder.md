@@ -1,115 +1,366 @@
+<hr>
+
+<h3><code>discovery(root)</code></h3>
+
+<p><b>Goal</b></p>
+<p>
+Read all folders in a specific location (for example:
+<code>raw/aggregated_{resolution}</code>) where all preprocessed raster bands
+(<code>B04</code>, <code>B08</code>, <code>SCL</code>) are stored.
+</p>
+
+<ul>
+<li>Read folder names in <code>root</code></li>
+<li>Convert folder names to <code>pandas.datetime</code> using standard UTC</li>
+<li>Ignore files with invalid datetime naming format</li>
+<li>Standardize scene naming</li>
+<li>Create a report of all satellite scenes processed together with their category</li>
+<li>Categories are grouped by <b>month</b> and <b>quarter</b></li>
+<li>Return a list of processed satellite scene metadata to be considered downstream</li>
+</ul>
+
 
 <hr>
 
-<p><b>_discovery(root):</b></p>
+<h3><code>run_all_timestamps(aggregated_root, max_scenes, enable_cloud_masking, verbose, max_workers, debug)</code></h3>
 
-<p><b>Goal:</b> Read all folders in a specific location (for example: "raw/aggregated_{resolution}" in our case) where all preprocessed raster bands (B04, B08, SCR in our case) are stored.</p>
+<p><b>Goal</b></p>
+<p>
+Wrapper that prepares jobs before processing begins.  
+Files to process are listed as jobs and the target grid is built before thread execution.
+Arguments are then passed to <code>_execute_jobs</code>.
+</p>
+
+<p><b>Legacy workflow</b></p>
+
+<pre>
+_discover(path)
+    → list jobs
+    → _get_target()
+    → execute_jobs(...)
+</pre>
+
+
+<hr>
+
+<h3><code>run_monthly_with_fallback(...)</code></h3>
+
+<code>
+run_monthly_with_fallback(
+aggregated_root,
+max_scenes,
+min_scenes,
+fallback,
+enable_cloud_masking,
+verbose,
+max_workers,
+debug
+)
+</code>
+
+<p><b>Goal</b></p>
 
 <ul>
-<li>reads folder names in root</li>
-<li>transforms them into pandas.datetime with standard UTC</li>
-<li>ignores files with incorrect datetime format names</li>
-<li>restandardizes names</li>
-<li>creates a report of all satellite scenes preprocessed together with the category they belong to (grouped by month and quarter)</li>
-<li>returns a list of processed metadata for satellite scenes to be considered</li>
+<li>Return a list of jobs to execute per month</li>
+
+<li>If <code>fallback</code> is enabled:</li>
+
+<ul>
+<li>Detect months that contain too few scenes (<code>&lt; min_scenes</code>)</li>
+<li>Determine which quarter those months belong to</li>
+<li>Aggregate all scenes within that quarter</li>
 </ul>
 
-<br>
+<li>Result: a mixed list of jobs containing both <b>monthly</b> and <b>quarterly</b> composites</li>
 
-<p><b>run_all_timestamps(aggregated_root, max_scenes, enable_cloud_masking, verbose, max_workers, debug):</b></p>
+<li>Ensure the target grid is built before threads start (<code>running_get_target</code>)</li>
 
-<p><b>Goal:</b> Wrapper in which files to process are listed as jobs and the grid is built before threads start. Passes arguments to <b>_execute_jobs</b>.</p>
-
-<p><b>Legacy workflow:</b></p>
-
-<p>_discover(path) =&gt; list jobs =&gt; _get_target() =&gt; execute_jobs(same arguments)</p>
-
-<br>
-
-<p><b>run_monthly_with_fallback(aggregated_root, max_scenes, min_scenes, fallback, enable_cloud_masking, verbose, max_workers, debug)</b></p>
-
-<p><b>Goal:</b></p>
-
-<ul>
-<li>returns a list of jobs to execute per month</li>
-<li>if fallback is selected:</li>
-<li>analyze which months are not sufficiently populated (less than two jobs in the month)</li>
-<li>select the quarter they belong to</li>
-<li>for this list of quarters, aggregate all data within the quarter into the job list</li>
-<li>we now obtain a mixed list of jobs per month/quarter to run</li>
-<li>ensure the target grid is built before threads start (running_get_target)</li>
-<li>execute jobs</li>
+<li>Execute jobs</li>
 </ul>
 
-<br>
 
-<p><b>_execute_jobs(jobs, max_scenes, enable_cloud_masking, verbose, max_workers, debug, log_prefixes)</b></p>
+<hr>
 
-<p><b>Goal:</b> For every job, compute NDVI for each satellite scene, then concatenate the results using the NDVI median and output the result for the job.</p>
+<h3><code>_execute_jobs(...)</code></h3>
 
-<p>Logs information and writes metadata (as a JSON file) for easier parallel debugging. Errors are caught and logged so that failures do not interrupt the workflow.</p>
+<code>
+_execute_jobs(
+jobs,
+max_scenes,
+enable_cloud_masking,
+verbose,
+max_workers,
+debug,
+log_prefixes
+)
+</code>
+
+<p><b>Goal</b></p>
+
+<p>
+For each job:
+</p>
 
 <ul>
-<li>creates a result table listing all job states and paths to outputs</li>
-<li>separates parallel and sequential execution (using debug or max_workers &lt;= 1)</li>
-<li>sequential case =&gt; directly call <b>_process_job</b> (internal function)</li>
-<li>parallel case =&gt; default max_workers = 4</li>
-<li>loop using ThreadPoolExecutor over the <b>_process_job</b> future list</li>
-<li>iterate over each future, catch exceptions, and redirect them to log output to avoid unhandled exceptions and crashes</li>
-<li>writes logs in both parallel and sequential execution modes</li>
+<li>Compute NDVI for each satellite scene</li>
+<li>Combine the results using the <b>NDVI median composite</b></li>
+<li>Write the output raster</li>
 </ul>
 
-<p><b>_log_status</b> and <b>_log_summary</b> use locks to allow thread-safe log writing from different threads into the same object in the main thread.</p>
+<p>
+The function also writes metadata (<code>JSON</code>) for easier debugging.
+Errors are caught and logged so that processing continues even when a job fails.
+</p>
 
-<br>
-
-<p><b>_process_job(label, folders)</b></p>
+<p><b>Execution workflow</b></p>
 
 <ul>
-<li>if no exception occurs, returns a list containing the job label and paths to written files (.tiff raster and JSON metadata)</li>
-<li>if an exception occurs, it is caught and the function returns None while detailing the exception in the log file</li>
-<li>wraps <b>self._run_group</b> with the following parameters: label, folders describing the scene, max_scenes, enable_cloud_masking (boolean), and verbose (boolean)</li>
+
+<li>Create a result table listing:
+<ul>
+<li>job state</li>
+<li>output paths</li>
+</ul>
+</li>
+
+<li>Separate execution modes:</li>
+
+<ul>
+<li><b>Sequential execution</b>  
+<pre>
+debug = True
+or
+max_workers <= 1
+</pre>
+→ Directly call <code>_process_job</code>
+</li>
+
+<li><b>Parallel execution</b>  
+Default <code>max_workers = 4</code>
+</li>
+
+</ul>
+
+<li>Use <code>ThreadPoolExecutor</code> to dispatch jobs</li>
+
+<li>Iterate over job futures and catch exceptions</li>
+
+<li>Redirect exceptions to logs to prevent crashes</li>
+
+<li>Write logs for both execution modes</li>
+
+</ul>
+
+<p>
+Logging helpers <code>_log_status</code> and <code>_log_summary</code>
+use thread locks to ensure safe logging from multiple threads into a shared object.
+</p>
+
+
+<hr>
+
+<h3><code>_process_job(label, folders)</code></h3>
+
+<ul>
+
+<li>If successful:
+<ul>
+<li>Return job label</li>
+<li>Return paths to written files</li>
+<li>Output files include:
+<ul>
+<li><code>.tif</code> raster</li>
+<li><code>.json</code> metadata</li>
+</ul>
+</li>
+</ul>
+</li>
+
+<li>If an exception occurs:
+<ul>
+<li>The error is caught</li>
+<li>The function returns <code>None</code></li>
+<li>The exception is recorded in the log file</li>
+</ul>
+</li>
+
+<li>This function wraps the call to:</li>
+
+</ul>
+
+<pre>
+self._run_group(
+    label,
+    folders,
+    max_scenes,
+    enable_cloud_masking,
+    verbose
+)
+</pre>
+
+
+<hr>
+
+<h3><code>_run_group(label, folders, max_scenes, enable_cloud_masking, verbose)</code></h3>
+
+<p><b>Goal</b></p>
+
+<p>
+For a group of scenes (all folders belonging to the same job label
+— either <b>month</b> or <b>quarter</b>), compute a full AOI NDVI composite,
+write the raster output, and return:
+</p>
+
+<ul>
+<li>raster path</li>
+<li>metadata JSON path</li>
+<li>information dictionary used for logging dataframes</li>
+</ul>
+
+<p>
+Thread locks are used when writing to shared logging structures.
+</p>
+
+<hr>
+
+<h4>Scene preparation</h4>
+
+<ul>
+
+<li><code>max_scenes</code> limits the number of scenes used for the composite  
+(currently not critical because scene density is low)</li>
+
+<li>Create the output raster file (base structure)</li>
+
+<li>Build a list of scene directories with their identifiers</li>
+
+<li>Discover raster files inside each scene using <code>_first_tif</code></li>
+
+<li>Skip scenes missing required bands:
+<ul>
+<li><code>B04</code> (Red)</li>
+<li><code>B08</code> (Near Infrared)</li>
+</ul>
+</li>
+
+<li>If no valid scenes remain:
+<ul>
+<li>Raise an exception</li>
+<li>The error will be logged upstream</li>
+</ul>
+</li>
+
 </ul>
 
 <hr>
 
-_run_group(label,folders,max_scenes,max_scenes,enable_cloud_masking,verbose)
+<h4>Output raster initialization</h4>
 
-Goal : Create for every group (folders that are under the same job label -month or quarter) a NDVI raster for the whole AOI, write this raster and return the raster path, the meta_json_path and some information dictionary for the log dataframes to ingest (using locks)
+<ul>
 
+<li>Define output path:</li>
 
-- max_scenes is used to cap the number of scene analysed (is that really useful? right now not that much as we have sparse density for every job given the disk and CPU/GPU limitations)
-- **create the output tiff (very important to define a base)**
-- create a list of directory containing all the rasters labeled under their ID + folder paths
-- skip all scenes that don't have B04 (red) and B08 (near-infra red : critical)
-- store the tiffs into scene (calling _first_tif)
-- raise error (which will be catched and written in log dataframe) if no scene has been used : no one had both valid B04 and B08
-- define the storage path for output using nomenclature ndvi_{label}_{self.aoi_id}.tif
-- define a profile for raster output : its metadata (so that we can read it, fotr instance given that it is tioled for RAM usage optimization)
-- initialize the following stats for output raster to check that it has been procesed normally (useful for debug) : global_min; global_max, neg_count, valiud_count... (npote: one of the biggest issue I had was non-negative rasters => this is to make sure that it doesn't happen)
+<pre>
+ndvi_{label}_{self.aoi_id}.tif
+</pre>
 
-Window/block treatement
+<li>Define raster <b>profile</b> (metadata):</li>
 
-- we now use rasterio.windows.trasnform to write by block in the output raster => RAM optimization , this is less RAM expensive so it will work even with very limited RAM)
-- loop over all windows in the raster defined in target/profile
-- adjust AOI mask to windows
-- loop over all scenes (note : we can add TQDM here like in window loop although it didn't work => need to fix this for better CLI-UX)
-    - define win_transform : a fucntion that match coordinates of the target window to pixels 
-    - initialize numPy matrices the size of the window
-     - reproject RED/B04 and NIR/B08 to the correct window : mapping to the correct target CRS and window pixel-to-coordinate -win_trasnform- (expensive operation) => important nodata is np.nan and the resampling is the nearest...
-       - use our NDVI processor function to compute NDVI between B04 and B08 bands
-     - cloud masking (IMPORTANT) : do the same reprojection procedss, then use our build_invalid_mask_from_scl to write mask clouds as nodata (treadted as invalid)
-      - clouds are masked
-     - areas outside aoi is masked using also np.nan
-     - quits if everything in the scene is NaN
+<ul>
+<li>CRS</li>
+<li>transform</li>
+<li>tiling configuration</li>
+<li>compression</li>
+</ul>
 
+<li>Tiling is important because it enables <b>block processing</b> and
+reduces RAM usage.</li>
 
+<li>Initialize statistics used for debugging:</li>
 
+<ul>
+<li><code>global_min</code></li>
+<li><code>global_max</code></li>
+<li><code>neg_count</code></li>
+<li><code>valid_count</code></li>
+</ul>
 
+<li>This helps detect abnormal outputs (for example NDVI rasters containing only positive values).</li>
 
-
-
+</ul>
 
 
+<hr>
+
+<h4>Window / block processing</h4>
+
+<p>
+The raster is processed in <b>windows (tiles)</b> using
+<code>rasterio.windows.transform</code>.  
+This significantly reduces RAM usage and allows the pipeline to run
+on machines with limited memory.
+</p>
+
+<p><b>Processing workflow</b></p>
+
+<ul>
+
+<li>Iterate over all windows in the output raster</li>
+
+<li>Adjust the AOI mask to match the current window</li>
+
+<li>For each window:</li>
+
+<ul>
+
+<li>Loop over all scenes</li>
+
+<li>(Optional improvement: add <code>tqdm</code> progress bars for scene iteration)</li>
+
+<li>Compute <code>win_transform</code>  
+→ mapping between window pixels and geographic coordinates</li>
+
+<li>Create NumPy arrays sized to the window</li>
+
+<li>Reproject bands:</li>
+
+<ul>
+<li><code>B04</code> (Red)</li>
+<li><code>B08</code> (Near Infrared)</li>
+</ul>
+
+<li>Reprojection maps source rasters to the target CRS and window coordinates</li>
+
+<li>Use nearest-neighbour resampling</li>
+
+<li>Use <code>np.nan</code> as nodata</li>
+
+</ul>
+
+<li>Compute NDVI using the NDVI processor function</li>
+
+</ul>
+
+
+<hr>
+
+<h4>Cloud masking</h4>
+
+<ul>
+
+<li>Reproject the <code>SCL</code> band</li>
+
+<li>Build an invalid mask using:
+<code>build_invalid_mask_from_scl()</code></li>
+
+<li>Cloud pixels are converted to <code>np.nan</code></li>
+
+<li>AOI masking is applied to remove pixels outside the study area</li>
+
+<li>If the entire scene window contains only <code>NaN</code> values, the scene contribution is skipped</li>
+
+</ul>
+
+<hr>
 
 

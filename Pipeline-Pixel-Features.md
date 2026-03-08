@@ -411,7 +411,45 @@ In parallel, a diagnostics CSV is also written.
 </ul>
 
 <hr>
+<hr>
 
+<h3>Tile size trade-off</h3>
+
+<p>
+The tile size is controlled by the parameters:
+</p>
+
+<ul>
+<li><code>tile_height</code></li>
+<li><code>tile_width</code></li>
+</ul>
+
+<p>
+By default both are set to <code>512</code>.
+</p>
+
+<p>
+These parameters determine how much of the raster is processed in memory at once.
+</p>
+
+<p>
+Smaller tiles reduce memory usage but increase the number of I/O operations.  
+Larger tiles reduce disk access overhead but require more RAM because more data from the time series stack must be loaded simultaneously.
+</p>
+
+<p>
+Personal note: to improve computation time we might do a trade-off with larger windows depending on:
+</p>
+
+<ul>
+<li>the number of timestamps in the anomaly time series</li>
+<li>the available RAM on the machine running the pipeline</li>
+</ul>
+
+<p>
+For long time series, keeping tiles relatively small is safer.  
+For shorter series and machines with more memory, increasing the tile size could improve overall performance.
+</p> 
 <h3>Summary</h3>
 
 <p>

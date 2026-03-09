@@ -240,7 +240,7 @@ The mock behaves similarly to a real STAC client:
 </ul>
 
 <p>
-This allows the rest of the pipeline to behave as if it were interacting with a real satellite provider.
+Careful : in future iterations will use the following Scene genration. Not implemented now due to a bug, so a "one-tile per scene" solution was used instead. TileSelector is tested elsewhere but not here.
 </p>
 
 <hr>

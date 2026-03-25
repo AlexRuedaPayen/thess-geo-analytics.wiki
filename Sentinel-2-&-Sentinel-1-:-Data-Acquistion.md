@@ -6,8 +6,7 @@
 
 Sentinel-2 and Sentinel-1 are satellites orbiting the Earth at about 700–800 km altitude.
 
-They are not stationary (not geostationary).  
-They complete one orbit in roughly:
+They are non-stationary (not geostationary), making a full orbit in roughly:
 
 $$
 T \approx 100 \text{ minutes}
@@ -19,179 +18,332 @@ $$
 v \approx 7.5 \text{ km/s}
 $$
 
+We can relate orbital motion (simplified circular orbit):
+
+$$
+v = \sqrt{\frac{GM}{R}}
+$$
+
+where:
+- \(G\) is the gravitational constant  
+- \(M\) is Earth’s mass  
+- \(R\) is orbital radius  
+
+---
+
 They follow a **sun-synchronous orbit**.
 
-This means they pass over a given location at nearly the same **local solar time** each time.
+This means the orbital plane precesses such that the satellite crosses a given location at constant solar time.
 
-For Sentinel-2, this is around:
+This comes from balancing Earth oblateness (J2 perturbation):
 
-- ~10:30 a.m. for descending passes (north → south)
+$$
+\dot{\Omega} \propto \frac{J_2 R_E^2}{a^2 (1 - e^2)^2}
+$$
+
+---
+
+For Sentinel-2:
+- ~10:30 a.m. (descending pass)
 
 ---
 
 ## Why 10:30?
 
-This timing is a compromise:
+- good sunlight → high signal-to-noise ratio  
+- fewer shadows → better spatial interpretation  
+- stable reflectance → comparable time series  
 
-- good sunlight (enough energy across wavelengths)
-- limited shadows (better spatial readability)
-- stable reflectance across acquisitions (important for time series)
-- fewer clouds than later in the afternoon (convective clouds)
-- avoids extreme illumination that could saturate some bands
+Radiance depends on illumination:
 
----
-
-## Constellation logic
-
-Each satellite follows the same orbital path (same ground track),  
-but they are at different positions along that orbit.
-
-So:
-
-- same trajectory
-- different phase
-
-This allows revisiting the same area more frequently:
-
-- ~5 days (Sentinel-2 with 2 satellites)
-- shorter at mid-latitudes
+$$
+L \propto E_{\text{sun}} \cdot \cos(\theta)
+$$
 
 ---
 
-## Wave intuition
+## Constellation
 
-A wave is a **propagating perturbation of a system**.
+Satellites follow the same orbit but are phase-shifted.
 
-Imagine a space with interactive forces. We'll call that a system.
-A state is the system as considered as if it was in equilibrium. (We can see that as "its natural course without us
+Revisit time:
 
-If you disturb it (move something), the effect propagates — not instantly.
+$$
+T_{\text{revisit}} = \frac{T_{\text{orbit}}}{N_{\text{sat}}}
+$$
 
-If you repeat that perturbation regularly, you create a wave.
-
-What matters is:
-
-- how it propagates
-- how it interacts with matter
-- how it is modified by surfaces
+(approximate intuition)
 
 ---
 
-## Electromagnetic waves
+## Wave
 
-Light and radar are both electromagnetic waves.
+A field defines how something behaves in space.
 
-They follow:
+A wave is a **propagating perturbation** of that field.
+
+Mathematically, a wave satisfies:
+
+$$
+\frac{\partial^2 \psi}{\partial t^2} = c^2 \nabla^2 \psi
+$$
+
+---
+
+### Electromagnetic waves
 
 $$
 c = \lambda \nu
 $$
 
-and:
-
 $$
-E = h \nu
+E = h \nu = \frac{hc}{\lambda}
 $$
 
-So:
+Electric field form:
 
-- shorter wavelength → higher energy
-- wavelength determines interaction with matter
-
----
-
-## Two types of waves in EO
-
-We use two different regimes:
-
-### Sentinel-2
-- passive
-- measures **reflected sunlight**
-
-### Sentinel-1
-- active
-- emits a wave and measures the response
-
-So conceptually:
-
-- Sentinel-2 → "what comes back from the Sun"
-- Sentinel-1 → "how the system reacts when we excite it"
+$$
+E(x,t) = E_0 \cos(kx - \omega t)
+$$
 
 ---
 
 ## Sentinel-2 physics
 
-### Acquisition (intuitive)
+### Acquisition
 
-Sentinel-2 scans the Earth line by line.
-
-Think of it as building the image progressively while moving forward.
-
-At 10 m resolution:
+Pushbroom acquisition:
 
 $$
-1 \text{ pixel} = 10 \times 10 = 100 \text{ m}^2
+\text{pixel area} = 10 \times 10 = 100 \text{ m}^2
 $$
 
-Across a swath of about:
+Swath:
 
 $$
 \sim 290 \text{ km}
 $$
 
-So at each instant, a full line (~290 km wide) is acquired.
-
----
-
-### Light and spectrum
-
-The Sun emits a continuous spectrum (white light).
-
-Sentinel-2 does **not** measure everything continuously.
-
-Instead:
-
-- it splits light into **13 bands**
-- each band = a small wavelength interval
-
-Conceptually similar to a prism separating light.
-
----
-
-### What is measured
-
-Each band measures intensity:
+Ground sampling distance (GSD):
 
 $$
-\text{Intensity} \propto N_{\text{photons}}
+\text{GSD} = \frac{H \cdot p}{f}
 $$
 
-More photons → more energy detected.
+where:
+- \(H\) = altitude  
+- \(p\) = detector size  
+- \(f\) = focal length  
 
 ---
 
-### From photons to signal
+### Radiometry
 
-- photons hit a silicon detector
-- electrons are excited (photoelectric effect)
-- charge accumulates
-- converted into voltage
-- digitized into a signal
+Incoming solar irradiance:
 
-So each pixel = a digital value per band.
+$$
+E_{\lambda}^{\text{sun}}
+$$
+
+Measured radiance:
+
+$$
+L_{\lambda}
+$$
+
+Reflectance:
+
+$$
+\rho_{\lambda} = \frac{\pi L_{\lambda}}{E_{\lambda}^{\text{sun}} \cos(\theta_s)}
+$$
 
 ---
 
-### Reflectance (core idea)
+### Photon model
 
-We are not interested in raw energy.
-
-We want how much the surface reflects:
+Energy per photon:
 
 $$
-\rho = \frac{\text{reflected energy}}{\text{incoming energy}}
+E = h \nu
 $$
 
-This normalizes illumination and allows comparison across time.
+Number of photons:
+
+$$
+N = \frac{E_{\text{total}}}{h \nu}
+$$
+
+Signal:
+
+$$
+S \propto N
+$$
 
 ---
+
+### Detector physics
+
+Photocurrent:
+
+$$
+I \propto \Phi
+$$
+
+where \( \Phi \) = photon flux.
+
+Charge accumulation:
+
+$$
+Q = I \cdot t
+$$
+
+---
+
+### Spectral bands
+
+Each band integrates over wavelength:
+
+$$
+L_b = \int_{\lambda_1}^{\lambda_2} L(\lambda) R_b(\lambda)\, d\lambda
+$$
+
+---
+
+## Sentinel-1 physics
+
+### Emission
+
+Radar emits a chirp signal:
+
+$$
+s(t) = A \cdot e^{i(2\pi f_0 t + \pi k t^2)}
+$$
+
+---
+
+### Wave propagation
+
+Travel time:
+
+$$
+R = \frac{c \cdot \Delta t}{2}
+$$
+
+(two-way travel)
+
+---
+
+### Doppler effect
+
+Frequency shift:
+
+$$
+f_D = \frac{2v}{\lambda}
+$$
+
+This allows azimuth resolution.
+
+---
+
+### Backscatter
+
+Measured quantity:
+
+$$
+\sigma^0 = \frac{P_r}{P_i}
+$$
+
+where:
+- \(P_r\) = received power  
+- \(P_i\) = incident power  
+
+Radar equation:
+
+$$
+P_r = \frac{P_t G^2 \lambda^2 \sigma}{(4\pi)^3 R^4}
+$$
+
+---
+
+### Complex signal
+
+Received signal:
+
+$$
+s = A e^{i\phi}
+$$
+
+- amplitude \(A\) → intensity  
+- phase \( \phi \) → geometry  
+
+---
+
+### Interference
+
+Phase difference:
+
+$$
+\Delta \phi = \frac{4\pi \Delta R}{\lambda}
+$$
+
+---
+
+### Polarization
+
+We measure:
+
+- VV  
+- VH  
+
+Field vector:
+
+$$
+\vec{E} = (E_V, E_H)
+$$
+
+---
+
+## Reconstruction
+
+Distance:
+
+$$
+R = \frac{c \cdot t}{2}
+$$
+
+Velocity effect:
+
+$$
+f_D \sim \frac{v}{\lambda}
+$$
+
+Resolution:
+
+$$
+\delta R = \frac{c}{2B}
+$$
+
+---
+
+## Final intuition
+
+Sentinel-2:
+
+$$
+\text{measure } L_{\lambda} \rightarrow \rho_{\lambda}
+$$
+
+Sentinel-1:
+
+$$
+\text{emit } s(t) \rightarrow \text{measure } \sigma^0
+$$
+
+---
+
+Two complementary physics:
+
+- optical → interaction with sunlight  
+- radar → interaction with emitted wave  
+
+Same field, two different probes.

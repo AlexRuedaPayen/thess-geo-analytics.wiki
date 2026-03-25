@@ -1,219 +1,237 @@
-# Sentinel-2 and Sentinel-1: Data Acquisition
+## Sentinel 2 & 1 
 
----
+Two satellites, orbiting over the Earth at ~700–800 km above ground, non-stationary, making a full Earth orbit every ~100 minutes and sweeping all Earth through a swath every ~4–5 days at mid latitude.
 
-## Orbit
-
-Sentinel-2 and Sentinel-1 are satellites orbiting the Earth at about 700–800 km altitude.
-
-They are non-stationary (not geostationary), making a full orbit in roughly:
-
-$$
-T \approx 100 \text{ minutes}
-$$
-
-Their speed is about:
+Speed: ~7.5 km/s
 
 $$
 v \approx 7.5 \text{ km/s}
 $$
 
-We can relate orbital motion (simplified circular orbit):
+Sun-synchronous, meaning it will always register at ~10:30 a.m. (local solar time for Sentinel-2 descending passes).
 
-$$
-v = \sqrt{\frac{GM}{R}}
-$$
+Can be:
+- ascending (south → north)
+- descending (north → south)
 
-where:
-- \(G\) is the gravitational constant  
-- \(M\) is Earth’s mass  
-- \(R\) is orbital radius  
+(the important point is: same local solar time at a given location, not specifically at poles)
 
 ---
 
-They follow a **sun-synchronous orbit**.
+### Why 10:30?
 
-This means the orbital plane precesses such that the satellite crosses a given location at constant solar time.
-
-This comes from balancing Earth oblateness (J2 perturbation):
-
-$$
-\dot{\Omega} \propto \frac{J_2 R_E^2}{a^2 (1 - e^2)^2}
-$$
+- good sunlight  
+- fewer shadows  
+- stable reflectance  
+- lower cloud formation (more frequent in the afternoon, haze dissipation)  
+- avoids pixel saturation for Sentinel 2  
 
 ---
 
-For Sentinel-2:
-- ~10:30 a.m. (descending pass)
-
----
-
-## Why 10:30?
-
-- good sunlight → high signal-to-noise ratio  
-- fewer shadows → better spatial interpretation  
-- stable reflectance → comparable time series  
-
-Radiance depends on illumination:
-
-$$
-L \propto E_{\text{sun}} \cdot \cos(\theta)
-$$
-
----
-
-## Constellation
-
-Satellites follow the same orbit but are phase-shifted.
-
-Revisit time:
-
-$$
-T_{\text{revisit}} = \frac{T_{\text{orbit}}}{N_{\text{sat}}}
-$$
-
-(approximate intuition)
+Constellation’s platform (satellites) follow the same route but are at different progress points.
 
 ---
 
 ## Wave
 
-A field defines how something behaves in space.
+A field is:
 
-A wave is a **propagating perturbation** of that field.
-
-Mathematically, a wave satisfies:
+a function that defines how something behaves at each point in space:
 
 $$
-\frac{\partial^2 \psi}{\partial t^2} = c^2 \nabla^2 \psi
+F(x, y, z, t)
 $$
 
 ---
 
-### Electromagnetic waves
+Here we tackle interest in two waves:
+
+- light (both wave and particle, as shown by Young’s experiment)
+- electromagnetic wave (a perturbation of the electromagnetic field, which determines how a charged particle would move and what energy it would acquire)
+
+Force on a charge:
 
 $$
-c = \lambda \nu
-$$
-
-$$
-E = h \nu = \frac{hc}{\lambda}
-$$
-
-Electric field form:
-
-$$
-E(x,t) = E_0 \cos(kx - \omega t)
+\vec{F} = q \vec{E}
 $$
 
 ---
 
-## Sentinel-2 physics
-
-### Acquisition
-
-Pushbroom acquisition:
-
-$$
-\text{pixel area} = 10 \times 10 = 100 \text{ m}^2
-$$
-
-Swath:
-
-$$
-\sim 290 \text{ km}
-$$
-
-Ground sampling distance (GSD):
-
-$$
-\text{GSD} = \frac{H \cdot p}{f}
-$$
-
-where:
-- \(H\) = altitude  
-- \(p\) = detector size  
-- \(f\) = focal length  
+At a macroscopic level, a wave is a regular perturbation of the state of space.
 
 ---
 
-### Radiometry
+Imagine you have a fixed space where interactions are equilibrating one another.
 
-Incoming solar irradiance:
+You introduce a perturbation by moving a particle:
 
-$$
-E_{\lambda}^{\text{sun}}
-$$
+- state changes  
+- information propagates through space  
+- not instantaneous  
 
-Measured radiance:
-
-$$
-L_{\lambda}
-$$
-
-Reflectance:
+Propagation speed:
 
 $$
-\rho_{\lambda} = \frac{\pi L_{\lambda}}{E_{\lambda}^{\text{sun}} \cos(\theta_s)}
+c \approx 3 \times 10^8 \text{ m/s}
+$$
+
+(think of a wave when stirring water)
+
+---
+
+The behavior is interesting when repeated in a regular and predictable way:
+
+→ oscillation around equilibrium
+
+$$
+\psi(x,t) = A \cos(kx - \omega t)
+$$
+
+This allows studying:
+
+- propagation  
+- interaction with nearby space  
+- interaction with surfaces  
+
+---
+
+## Sentinel 2 physics
+
+Scans a line, like a code bar:
+
+- 10 m × 10 m pixels  
+- over a ~290 km line  
+
+detects on this line a row of reflection of sun beams.
+
+---
+
+Sun emits all wavelengths at once but at different intensity:
+
+$$
+E(\lambda)
+$$
+
+we have a continuous spectrum (that’s why light is white)
+
+---
+
+13 different bands:
+
+there is a split beam (like a prism that diffracts wavelength at different angles)
+
+corresponding to 13 different short wavelength intervals where we focus on retrieving how much light has been reflected.
+
+Mathematically:
+
+$$
+L_b = \int_{\lambda_1}^{\lambda_2} L(\lambda)\, d\lambda
 $$
 
 ---
 
-### Photon model
+We measure:
 
-Energy per photon:
+- incoming wavelength intensity from the sun  
+- reflected one  
+
+---
+
+### Intensity
+
+equals to the energy transmitted:
 
 $$
 E = h \nu
 $$
 
-Number of photons:
+equivalent (since speed of light is fixed):
 
 $$
-N = \frac{E_{\text{total}}}{h \nu}
+c = \lambda \nu
 $$
 
-Signal:
+energy proportional to number of photons captured:
 
 $$
-S \propto N
+E \propto N_{\text{photons}}
 $$
 
 ---
 
-### Detector physics
+### Detector
 
-Photocurrent:
+photon interacts (photoelectric effect) with electrons on a silicon plate:
 
-$$
-I \propto \Phi
-$$
-
-where \( \Phi \) = photon flux.
-
-Charge accumulation:
+- electron is excited  
+- creates charge  
+- creates voltage  
 
 $$
 Q = I \cdot t
 $$
 
----
+this creates a polarity and hence tension in a circuit that is stored in a transistor  
 
-### Spectral bands
-
-Each band integrates over wavelength:
-
-$$
-L_b = \int_{\lambda_1}^{\lambda_2} L(\lambda) R_b(\lambda)\, d\lambda
-$$
+we have a digitalized signal, ready to be sent to Earth  
 
 ---
 
-## Sentinel-1 physics
+The signal is sent to Earth for this line of pixels.
+
+Streaming to Earth after buffer (think Kafka), but at a very high rate to maintain the 10 m resolution (satellite moves at ~7 km/s):
+
+$$
+\Delta t \approx \frac{10}{7500} \approx 1.3 \text{ ms}
+$$
+
+---
+
+Metadata sent:
+
+- position of satellite  
+- time  
+- velocity  
+
+---
+
+## Sentinel 1 physics
+
+For the sake of the problem let’s separate the antenna into two:
+
+- one that emits signal  
+- one that receives signal  
+
+(in reality it is the same antenna switching between emission and reception)
+
+---
 
 ### Emission
 
-Radar emits a chirp signal:
+emitting signal is about moving electrons, changing direction and accelerating them → breaking equilibrium  
+
+accelerating charges generate electromagnetic waves.
+
+---
+
+We create a perturbation in the field:
+
+a charged particle, when reached by the wave:
+
+- behaves differently  
+- oscillates in a controlled way  
+- motion is perpendicular to propagation  
+
+---
+
+The wave is aiming at creating a beam that is ~20–40° from vertical:
+
+→ avoids mirror reflection  
+→ improves interaction with surface structure  
+
+---
+
+### Emitted signal
 
 $$
 s(t) = A \cdot e^{i(2\pi f_0 t + \pi k t^2)}
@@ -221,81 +239,52 @@ $$
 
 ---
 
-### Wave propagation
+### Reception
 
-Travel time:
+the radar receives a signal back:
 
-$$
-R = \frac{c \cdot \Delta t}{2}
-$$
-
-(two-way travel)
-
----
-
-### Doppler effect
-
-Frequency shift:
+aggregation of all backscatter arriving at the same time:
 
 $$
-f_D = \frac{2v}{\lambda}
-$$
-
-This allows azimuth resolution.
-
----
-
-### Backscatter
-
-Measured quantity:
-
-$$
-\sigma^0 = \frac{P_r}{P_i}
-$$
-
-where:
-- \(P_r\) = received power  
-- \(P_i\) = incident power  
-
-Radar equation:
-
-$$
-P_r = \frac{P_t G^2 \lambda^2 \sigma}{(4\pi)^3 R^4}
+s_r(t) = \int A(\tau) e^{i\phi(\tau)} d\tau
 $$
 
 ---
 
-### Complex signal
+it knows from the signal signature (frequency, wavelength) that this is the emitted signal  
 
-Received signal:
+it compares to the emitted one:
+
+- phase → geometry  
+
+$$
+\phi = \frac{4\pi R}{\lambda}
+$$
+
+- energy → amplitude  
+
+$$
+A \propto \sqrt{P_r}
+$$
+
+---
+
+we get a complex number encoding the signal:
 
 $$
 s = A e^{i\phi}
 $$
 
-- amplitude \(A\) → intensity  
-- phase \( \phi \) → geometry  
-
 ---
 
-### Interference
+surface bouncing can change the field direction:
 
-Phase difference:
+we measure:
 
-$$
-\Delta \phi = \frac{4\pi \Delta R}{\lambda}
-$$
+- vertical polarization (VV)  
+- horizontal polarization (VH)  
 
----
-
-### Polarization
-
-We measure:
-
-- VV  
-- VH  
-
-Field vector:
+field:
 
 $$
 \vec{E} = (E_V, E_H)
@@ -303,47 +292,53 @@ $$
 
 ---
 
-## Reconstruction
+the perturbation is periodic:
 
-Distance:
+a charged particle oscillates and gains energy in that direction.
 
-$$
-R = \frac{c \cdot t}{2}
-$$
+---
 
-Velocity effect:
+Equivalent (received signal formulation):
 
 $$
-f_D \sim \frac{v}{\lambda}
-$$
-
-Resolution:
-
-$$
-\delta R = \frac{c}{2B}
+s(t) = \int \sigma(x) e^{i(2\pi f_0 t + \pi k t^2)} dx
 $$
 
 ---
 
-## Final intuition
+enough information to stream to Earth.
 
-Sentinel-2:
+sends:
 
-$$
-\text{measure } L_{\lambda} \rightarrow \rho_{\lambda}
-$$
-
-Sentinel-1:
-
-$$
-\text{emit } s(t) \rightarrow \text{measure } \sigma^0
-$$
+- complex signal  
+- time  
+- position  
+- velocity  
 
 ---
 
-Two complementary physics:
+### Reconstruction (on Earth)
 
-- optical → interaction with sunlight  
-- radar → interaction with emitted wave  
+position reconstructed using:
 
-Same field, two different probes.
+- Doppler effect:
+
+$$
+f_D = \frac{2v}{\lambda}
+$$
+
+(motion shifts frequency)
+
+- time latency:
+
+$$
+R = \frac{c \cdot \Delta t}{2}
+$$
+
+(wave travels at speed of light)
+
+- intensity of returned signal  
+
+(pixel value before full processing)
+
+---

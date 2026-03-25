@@ -8,13 +8,13 @@ $$
 v \approx 7.5 \text{ km/s}
 $$
 
-Sun-synchronous, meaning it will always register at ~10:30 a.m. (local solar time for Sentinel-2 descending passes).
+Sun-synchronous, meaning it will always register at ~10:30 a.m. local solar time (for Sentinel-2 descending passes).
 
 Can be:
 - ascending (south → north)
 - descending (north → south)
 
-(the important point is: same local solar time at a given location, not specifically at poles)
+(the important point is constant local solar time for a given location)
 
 ---
 
@@ -23,7 +23,7 @@ Can be:
 - good sunlight  
 - fewer shadows  
 - stable reflectance  
-- lower cloud formation (more frequent in the afternoon, haze dissipation)  
+- low cloud formation (more frequent in the afternoon, haze dissipation)  
 - avoids pixel saturation for Sentinel 2  
 
 ---
@@ -36,7 +36,7 @@ Constellation’s platform (satellites) follow the same route but are at differe
 
 A field is:
 
-a function that defines how something behaves at each point in space:
+a function describing how a quantity behaves at every point in space:
 
 $$
 F(x, y, z, t)
@@ -46,13 +46,19 @@ $$
 
 Here we tackle interest in two waves:
 
-- light (both wave and particle, as shown by Young’s experiment)
-- electromagnetic wave (a perturbation of the electromagnetic field, which determines how a charged particle would move and what energy it would acquire)
+- light (light is both wave and particle, as shown by Young’s experiment)
+- electromagnetic (a perturbation of the electromagnetic field, which determines how a charged particle would move and what energy it would acquire)
 
-Force on a charge:
+Energy of light:
 
 $$
-\vec{F} = q \vec{E}
+E = h\nu
+$$
+
+and:
+
+$$
+c = \lambda \nu
 $$
 
 ---
@@ -63,11 +69,11 @@ At a macroscopic level, a wave is a regular perturbation of the state of space.
 
 Imagine you have a fixed space where interactions are equilibrating one another.
 
-You introduce a perturbation by moving a particle:
+You then introduce a perturbation by moving a particle:
 
 - state changes  
 - information propagates through space  
-- not instantaneous  
+- it is not instantaneous (think about a wave when stirring water)
 
 Propagation speed:
 
@@ -75,23 +81,17 @@ $$
 c \approx 3 \times 10^8 \text{ m/s}
 $$
 
-(think of a wave when stirring water)
-
 ---
 
 The behavior is interesting when repeated in a regular and predictable way:
 
-→ oscillation around equilibrium
+making it oscillate in a controlled way around equilibrium:
 
 $$
 \psi(x,t) = A \cos(kx - \omega t)
 $$
 
-This allows studying:
-
-- propagation  
-- interaction with nearby space  
-- interaction with surfaces  
+That allows studying how this perturbation interacts with nearby space and surfaces.
 
 ---
 
@@ -100,7 +100,7 @@ This allows studying:
 Scans a line, like a code bar:
 
 - 10 m × 10 m pixels  
-- over a ~290 km line  
+- on a ~290 km line  
 
 detects on this line a row of reflection of sun beams.
 
@@ -112,7 +112,7 @@ $$
 E(\lambda)
 $$
 
-we have a continuous spectrum (that’s why light is white)
+we have a light continuous spectrum (that’s why light is white)
 
 ---
 
@@ -120,7 +120,7 @@ we have a continuous spectrum (that’s why light is white)
 
 there is a split beam (like a prism that diffracts wavelength at different angles)
 
-corresponding to 13 different short wavelength intervals where we focus on retrieving how much light has been reflected.
+corresponding to 13 different short wavelength intervals where we retrieve how much light has been reflected.
 
 Mathematically:
 
@@ -142,13 +142,7 @@ We measure:
 equals to the energy transmitted:
 
 $$
-E = h \nu
-$$
-
-equivalent (since speed of light is fixed):
-
-$$
-c = \lambda \nu
+E = h\nu
 $$
 
 energy proportional to number of photons captured:
@@ -159,27 +153,25 @@ $$
 
 ---
 
-### Detector
-
-photon interacts (photoelectric effect) with electrons on a silicon plate:
+photon interacts (photoelectric effect) with electron on a silicon plate:
 
 - electron is excited  
-- creates charge  
-- creates voltage  
+- charge is created  
+- voltage appears  
 
 $$
 Q = I \cdot t
 $$
 
-this creates a polarity and hence tension in a circuit that is stored in a transistor  
+this creates a polarity and hence tension in a circuit stored in a transistor  
 
 we have a digitalized signal, ready to be sent to Earth  
 
 ---
 
-The signal is sent to Earth for this line of pixels.
+the signal is sent to Earth for this line of pixels  
 
-Streaming to Earth after buffer (think Kafka), but at a very high rate to maintain the 10 m resolution (satellite moves at ~7 km/s):
+streaming to Earth after buffer (think Kafka), but at a very high rate to maintain the 10 m resolution (satellite moves at ~7.5 km/s):
 
 $$
 \Delta t \approx \frac{10}{7500} \approx 1.3 \text{ ms}
@@ -187,7 +179,7 @@ $$
 
 ---
 
-Metadata sent:
+metadata sent:
 
 - position of satellite  
 - time  
@@ -197,41 +189,49 @@ Metadata sent:
 
 ## Sentinel 1 physics
 
-For the sake of the problem let’s separate the antenna into two:
+(from what I understood — keep that part)
 
-- one that emits signal  
-- one that receives signal  
-
-(in reality it is the same antenna switching between emission and reception)
+it is actually the same antenna that shifts from emitting to receiving
 
 ---
 
-### Emission
-
-emitting signal is about moving electrons, changing direction and accelerating them → breaking equilibrium  
+emitting signal is about moving electrons, changing directions and accelerating them ⇒ breaking the current equilibrium  
 
 accelerating charges generate electromagnetic waves.
 
 ---
 
-We create a perturbation in the field:
+we create a perturbation in the field:
 
-a charged particle, when reached by the wave:
+a charged particle, when the wave reaches it:
 
 - behaves differently  
-- oscillates in a controlled way  
-- motion is perpendicular to propagation  
+- in an ordered controlled way  
+- mimics our local movement (oscillation perpendicular to propagation)
 
 ---
 
-The wave is aiming at creating a beam that is ~20–40° from vertical:
+the wave is aiming at creating a beam that is ~20–45° from the shortest path satellite → Earth:
 
-→ avoids mirror reflection  
-→ improves interaction with surface structure  
+- to avoid mirror reflection  
+- to get stronger backscatter  
+- to get more expressive geometry than just hitting the top of each pixel  
 
 ---
 
-### Emitted signal
+the antenna radiation is continuous over angles:
+
+intensity distribution:
+
+$$
+I(\theta)
+$$
+
+we filter low intensity and keep a limited angular range around the main direction.
+
+---
+
+### Signal emission
 
 $$
 s(t) = A \cdot e^{i(2\pi f_0 t + \pi k t^2)}
@@ -239,33 +239,31 @@ $$
 
 ---
 
-### Reception
+then the radar stops emitting and lets the signal propagate, and switches to reception mode.
+
+---
 
 the radar receives a signal back:
 
 aggregation of all backscatter arriving at the same time:
 
 $$
-s_r(t) = \int A(\tau) e^{i\phi(\tau)} d\tau
+s_r(t) = \int A(\tau)\, e^{i\phi(\tau)} d\tau
 $$
 
 ---
 
-it knows from the signal signature (frequency, wavelength) that this is the emitted signal  
+it knows from the signal signature (frequency, wavelength) that this is the right signal  
 
 it compares to the emitted one:
 
-- phase → geometry  
+- phase:
 
 $$
 \phi = \frac{4\pi R}{\lambda}
 $$
 
 - energy → amplitude  
-
-$$
-A \propto \sqrt{P_r}
-$$
 
 ---
 
@@ -281,14 +279,8 @@ surface bouncing can change the field direction:
 
 we measure:
 
-- vertical polarization (VV)  
-- horizontal polarization (VH)  
-
-field:
-
-$$
-\vec{E} = (E_V, E_H)
-$$
+- vertical (VV)  
+- horizontal (VH)  
 
 ---
 
@@ -298,47 +290,75 @@ a charged particle oscillates and gains energy in that direction.
 
 ---
 
-Equivalent (received signal formulation):
+equivalent formulation:
 
 $$
-s(t) = \int \sigma(x) e^{i(2\pi f_0 t + \pi k t^2)} dx
+s(t) = \int \sigma(x)\, e^{i(2\pi f_0 t + \pi k t^2)} dx
 $$
 
 ---
 
-enough information to stream to Earth.
+enough information to stream to Earth  
 
 sends:
 
-- complex signal  
+- complex number  
 - time  
 - position  
 - velocity  
 
 ---
 
-### Reconstruction (on Earth)
+### Earth reconstruction
 
-position reconstructed using:
+reconstruct position using:
 
-- Doppler effect:
+Doppler effect:
 
 $$
 f_D = \frac{2v}{\lambda}
 $$
 
-(motion shifts frequency)
+(time-varying frequency due to motion)
 
-- time latency:
+---
+
+time latency:
 
 $$
-R = \frac{c \cdot \Delta t}{2}
+R = \frac{c \Delta t}{2}
 $$
 
 (wave travels at speed of light)
 
-- intensity of returned signal  
+---
 
-(pixel value before full processing)
+bounce intensity measured per pixel (not yet cleaned data)
 
 ---
+
+As the satellite moves:
+
+the same ground point is observed multiple times from different positions  
+
+→ signals have different phases  
+
+→ aligning phases:
+
+$$
+\sum s_i \rightarrow \text{constructive interference}
+$$
+
+→ others cancel  
+
+---
+
+Synthesizing aperture:
+
+mimics a longer antenna  
+
+longer antenna ⇒ better resolution  
+
+---
+
+the radar switches back to emission mode

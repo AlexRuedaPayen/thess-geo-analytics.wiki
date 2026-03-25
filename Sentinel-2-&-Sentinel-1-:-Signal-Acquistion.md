@@ -1,4 +1,4 @@
-<h1>Sentinel-2 and Sentinel-1: Data Acquisition</h1>
+<h1>Sentinel-2 and Sentinel-1: Signal Acquisition</h1>
 
 <hr>
 

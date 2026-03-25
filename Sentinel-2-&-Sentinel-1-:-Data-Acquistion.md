@@ -353,30 +353,30 @@ the radar switches back to emission mode
 
 ### Sentinel 2
 
-Packet {
+`Packet {`
 
-    header {
-        timestamp          // acquisition time (s)
-        line_index         // row number
-        tile_reference     // approximate geolocation
-    }
+    `header {`
+        `timestamp          // acquisition time (s)`
+        `line_index         // row number`
+        `tile_reference     // approximate geolocation`
+    `}`
 
-    data {
-        bands = {
-            B2: [p₀, p₁, ..., p_M],
-            B3: [p₀, p₁, ..., p_M],
-            B4: [p₀, p₁, ..., p_M],
-            B8: [p₀, p₁, ..., p_M],
-            ...
-        }
-    }
+    `data {`
+        `bands = {`
+            `B2: [p₀, p₁, ..., p_M],`
+            `B3: [p₀, p₁, ..., p_M],`
+            `B4: [p₀, p₁, ..., p_M],`
+            `B8: [p₀, p₁, ..., p_M],`
+            `...`
+        `}`
+    `}`
 
-    metadata {
-        satellite_position
-        viewing_geometry
-        calibration_params
-    }
-}
+    `metadata {`
+        `satellite_position`
+        `viewing_geometry`
+        `calibration_params`
+    `}`
+`}`
 
 we need that photon count is a reflectance proxy:
 
@@ -390,33 +390,33 @@ We get thousands of lines per second (so that resolution is 10m at speed 7.5 km/
 
 ### Sentinel 1
 
-Packet {
+`Packet {`
 
-    header {
-        timestamp_tx
-        timestamp_rx
-        pulse_index
-        swath_id
-        polarization
-    }
+    `header {`
+        `timestamp_tx`
+        `timestamp_rx`
+        `pulse_index`
+        `swath_id`
+        `polarization`
+    `}`
 
-    data {
-        samples[] = [
-            (I₀, Q₀),
-            (I₁, Q₁),
-            ...
-            (I_N, Q_N)
-        ]
-    }
+    `data {`
+        `samples[] = [`
+            `(I₀, Q₀),`
+            `(I₁, Q₁),`
+            `...`
+            `(I_N, Q_N)`
+        `]`
+    `}`
 
-    metadata {
-        satellite_position
-        satellite_velocity
-        PRF
-        sampling_rate
-        radar_frequency
-    }
-}
+    `metadata {`
+        `satellite_position`
+        `satellite_velocity`
+        `PRF`
+        `sampling_rate`
+        `radar_frequency`
+    `}`
+`}`
 
 Complex signal:
 

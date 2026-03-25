@@ -1,42 +1,50 @@
-## Sentinel 2 & 1 
+# Sentinel 2 & 1
 
-two satellites, orbiting over the earth at ~700–800 km above ground, non-stationary, making a full earth orbit every ~100 minutes and sweeping all earth through a swath every ~4–5 days at mid latitude.
+---
 
-Speed : ~7.5 km/s
+## Orbit
+
+Two satellites, orbiting over the Earth at ~700–800 km above ground, non-stationary, making a full Earth orbit every ~100 minutes and sweeping all Earth through a swath every ~4–5 days at mid latitude.
+
+Speed: ~7.5 km/s
 
 $$
 v \approx 7.5 \text{ km/s}
 $$
 
-Sun-synchronous, will always register at ~10:30 a.m. (local solar time for Sentinel-2 descending passes)
+Sun-synchronous, meaning it will always register at ~10:30 a.m. (local solar time for Sentinel-2 descending passes).
 
 Can be:
 - ascending (south → north)
 - descending (north → south)
 
-(the key idea is constant local solar time for a given location)
+(The important point is constant local solar time for a given location.)
 
 ---
 
-### Why 10:30?
+## Why 10:30?
 
-good sunlight  
-fewer shadows  
-stable reflectance  
-low cloud formation (more frequent in the afternoon, haze dissipation)  
-avoids pixel saturation for Sentinel 2  
+- good sunlight  
+- fewer shadows  
+- stable reflectance  
+- low cloud formation (more frequent in the afternoon, haze dissipation)  
+- avoids pixel saturation for Sentinel 2  
 
 ---
 
-constellation’s platform (satellites) follow the same route but are at different progress point  
+## Constellation
+
+The constellation’s platforms (satellites) follow the same route but are at different progress points.
 
 ---
 
 ## Wave
 
+### Field
+
 A field is:
 
-a function that defines how something behaves at each point in space:
+a function describing how a quantity behaves at each point in space:
 
 $$
 F(x,y,z,t)
@@ -44,11 +52,10 @@ $$
 
 ---
 
-Here we tackle interest in two waves:
+### Two waves of interest
 
-light (light is both wave and particle, as by Young slot experiment)
-
-electromagnetic (a perturbation of electromagnetic field, which determines how a charged particle would move and what energy it would acquire)
+- light (both wave and particle, as shown by Young’s experiment)  
+- electromagnetic wave (a perturbation of the electromagnetic field, which determines how a charged particle would move and what energy it would acquire)
 
 $$
 E = h\nu
@@ -60,16 +67,17 @@ $$
 
 ---
 
+### Intuition
+
 At a macroscopic level, a wave is a regular perturbation of the state of space.
 
----
+Imagine a fixed space where interactions are equilibrating one another.
 
-Imagine you have a fixed space where interactions are equilibrating one another.
+You introduce a perturbation by moving a particle:
 
-You then introduce a perturbation by moving a particle:
-
-state change but information propagate through space  
-it is not instantaneous (think about a wave when stirring water)
+- state changes  
+- information propagates through space  
+- not instantaneous  
 
 $$
 c \approx 3 \times 10^8 \text{ m/s}
@@ -77,43 +85,56 @@ $$
 
 ---
 
-The behavior is interesting when repeated in a regular and predictable way this perturbation:
+### Oscillation
 
-making it oscillate in a controlled way around the equilibrium
+When repeated in a regular and predictable way:
+
+the perturbation oscillates around equilibrium:
 
 $$
 \psi(x,t) = A \cos(kx - \omega t)
 $$
 
-That can allow to study how this perturbation interacts with the nearby space and how it interacts with surfaces.
+This allows studying:
+
+- propagation  
+- interaction with nearby space  
+- interaction with surfaces  
 
 ---
 
 ## Sentinel 2 physics
 
+### Acquisition
+
 Scans a line, like a code bar:
 
-10m x 10m on a ~290 km line  
+- 10 m × 10 m pixels  
+- ~290 km line  
 
-detect on this line a row of reflection of sun beams.
+Detects, on this line, a row of reflection of sun beams.
 
 ---
 
-sun emits all wavelength at once but at different intensity:
+### Light
+
+The Sun emits all wavelengths at once but at different intensities:
 
 $$
 E(\lambda)
 $$
 
-we have a light continuous spectrum (that’s why light is white)
+This forms a continuous spectrum (white light).
 
 ---
 
+### Bands
+
 13 different bands:
 
-there is a split beam (like a prism that diffracts wavelength at different angles)
-
-corresponding to 13 different short wavelength intervals we focus on retrieving how much light has been reflected  
+- light is split (like a prism)  
+- each band corresponds to a short wavelength interval  
+- we retrieve how much light has been reflected  
 
 $$
 L_b = \int_{\lambda_1}^{\lambda_2} L(\lambda)\, d\lambda
@@ -121,22 +142,24 @@ $$
 
 ---
 
-We measure here:
+### Measurement
 
-- initial wavelength intensity from the sun  
-- reflected one  
+We measure:
+
+- incoming wavelength intensity  
+- reflected intensity  
 
 ---
 
-Intensity is measured like this:
+### Intensity
 
-equals to the energy transmitted:
+Equals the energy transmitted:
 
 $$
 E = h\nu
 $$
 
-energy proportional to number of photons captured:
+Energy proportional to number of photons:
 
 $$
 E \propto N_{\text{photons}}
@@ -144,23 +167,29 @@ $$
 
 ---
 
-photon interacts (photoelectric effect) with electron on a silicon plate  
+### Detector
 
-this creates charge → polarity → voltage  
+Photon interacts (photoelectric effect) with electron on a silicon plate:
+
+- electron is excited  
+- charge is created  
+- voltage appears  
 
 $$
 Q = I \cdot t
 $$
 
-this creates a polarity and hence tension in a circuit stored in a transistor  
+This creates a polarity and tension in a circuit stored in a transistor.
 
-we have a digitalized signal, ready to be sent to earth  
+We obtain a digital signal, ready to be sent to Earth.
 
 ---
 
-the signal is sent to earth for this line of pixel  
+### Streaming
 
-streaming to earth after buffer (think Kafka) but at a very high rate to maintain the 10m resolution (the satellite moves at ~7.5 km/s):
+The signal is sent to Earth for this line of pixels.
+
+Streaming after buffer (think Kafka), at a very high rate to maintain 10 m resolution (satellite moves at ~7.5 km/s):
 
 $$
 \Delta t \approx \frac{10}{7500} \approx 1.3 \text{ ms}
@@ -168,9 +197,9 @@ $$
 
 ---
 
-metadata sent:
+### Metadata
 
-- position of satellite  
+- satellite position  
 - velocity  
 - time  
 
@@ -178,62 +207,86 @@ metadata sent:
 
 ## Sentinel 1 physics
 
-(from what I understood — keep that part)
+### Antenna
 
-it is actually the same antenna that shifts from emitting to receiving  
+From what I understood:
 
----
-
-emitting signal is about moving electrons, changing directions and accelerating them ⇒ breaking the current equilibrium  
-
-accelerating charges generate electromagnetic waves  
+it is the same antenna that shifts from emitting to receiving (hard underlying physics).
 
 ---
 
-we create a perturbation in the field:
+### Emission
 
-a charged particle will behave differently when the wave reaches it  
+Emitting signal is about moving electrons, changing direction and accelerating them ⇒ breaking equilibrium.
 
-it mimics our local movement (a 2D movement perpendicular to propagation)
+We call emitting a signal a **pulse** (a time window).
 
----
+Each pulse is ideally independent:
 
-the wave is aiming at creating a beam that is ~20–45° to the shortest path satellite → earth:
-
-- stronger backscatter  
-- better geometry description than just hitting the top of each pixel  
+(previous pulse returns should not interfere with the current one — in practice we filter overlaps mathematically)
 
 ---
 
-the cone is a continuous angular distribution:
+### Wave creation
 
-$$
-I(\theta)
-$$
+We create a perturbation in the field.
 
-highest intensity near main direction  
+A charged particle, when reached by the wave:
 
-we filter low intensity and keep a limited angular range around the main beam  
+- behaves differently  
+- in an ordered, controlled way  
+- oscillates perpendicular to propagation  
 
 ---
 
-### signal emission
+### Chirp
+
+We use a frequency that varies linearly in time → a **chirp**.
 
 $$
 s(t) = A \cdot e^{i(2\pi f_0 t + \pi k t^2)}
 $$
 
+This allows:
+
+- encoding time in frequency  
+- identifying when the signal was emitted  
+- obtaining a quadratic phase  
+
+More bandwidth (higher frequency variation \(k\)):
+
+→ higher time precision  
+
+Longer signal:
+
+→ more energy  
+
 ---
 
-then the radar stops emitting signal and lets the signal propagate  
+### Beam geometry
 
-then it switches to reception mode  
+The wave creates a beam at ~20–45° from the vertical:
+
+- stronger backscatter  
+- better geometric description  
+
+The antenna emits over a continuous angular cone:
+
+$$
+I(\theta)
+$$
+
+We filter low intensities and keep only a limited angular range around the main beam.
 
 ---
 
-the radar receives a signal back:
+### Reception
 
-aggregation of all backscatter arriving at the same time  
+The radar stops emitting, lets the signal propagate, then switches to reception mode.
+
+The radar receives a signal:
+
+aggregation of all backscatter:
 
 $$
 s_r(t) = \int A(\tau)\, e^{i\phi(\tau)} d\tau
@@ -241,21 +294,19 @@ $$
 
 ---
 
-it knows from the signal signature (frequency, wavelength) that this is the right signal  
+### Signal interpretation
 
-it compares to the emitted signal:
+From the signal:
 
-phase:
+- phase:
 
 $$
 \phi = \frac{4\pi R}{\lambda}
 $$
 
-energy → amplitude  
+- amplitude → energy  
 
----
-
-we get a complex number encoding the whole signal:
+We obtain a complex number:
 
 $$
 s = A e^{i\phi}
@@ -263,22 +314,18 @@ $$
 
 ---
 
-surface bouncing can change the field direction  
+### Polarization
 
-we measure:
+Surface bouncing can change field direction.
+
+We measure:
 
 - vertical (VV)  
 - horizontal (VH)  
 
 ---
 
-the perturbation is periodic:
-
-a charged particle oscillates and gains energy in that direction  
-
----
-
-equivalent formulation:
+### Equivalent formulation
 
 $$
 s(t) = \int \sigma(x)\, e^{i(2\pi f_0 t + \pi k t^2)} dx
@@ -286,18 +333,20 @@ $$
 
 ---
 
-enough information to stream to earth  
+### Transmission
 
-sends:
+Enough information to stream to Earth:
 
-- complex number  
+- complex signal  
 - time  
 - position  
 - velocity  
 
 ---
 
-### Earth reconstruction
+### Reconstruction
+
+On Earth:
 
 Doppler effect:
 
@@ -305,21 +354,17 @@ $$
 f_D = \frac{2v}{\lambda}
 $$
 
----
-
-time latency:
+Time latency:
 
 $$
 R = \frac{c \Delta t}{2}
 $$
 
-(wave propagates at speed of light)
+Bounce intensity per pixel (not yet cleaned).
 
 ---
 
-bounce intensity measured for a pixel (not cleaned yet)
-
----
+### SAR effect
 
 As the satellite moves:
 
@@ -327,99 +372,28 @@ the same ground point is observed multiple times from different positions
 
 signals have different phases  
 
-by aligning phases:
+Aligning phases:
 
 $$
 \sum s_i \rightarrow \text{constructive interference}
 $$
 
-others cancel  
+Others cancel.
 
 ---
 
-Synthesizing aperture:
+### Synthetic aperture
 
-mimicking a longer antenna  
+Synthesizing aperture means mimicking a longer antenna.
 
-longer antenna ⇒ better resolution  
+Longer antenna ⇒ better resolution.
 
 ---
 
-the radar switches back to emission mode  
+The radar switches back to emission mode.
 
 ---
 
 ## Transmitted packets
 
 ### Sentinel 2
-
-`Packet {`
-
-    `header {`
-        `timestamp          // acquisition time (s)`
-        `line_index         // row number`
-        `tile_reference     // approximate geolocation`
-    `}`
-
-    `data {`
-        `bands = {`
-            `B2: [p₀, p₁, ..., p_M],`
-            `B3: [p₀, p₁, ..., p_M],`
-            `B4: [p₀, p₁, ..., p_M],`
-            `B8: [p₀, p₁, ..., p_M],`
-            `...`
-        `}`
-    `}`
-
-    `metadata {`
-        `satellite_position`
-        `viewing_geometry`
-        `calibration_params`
-    `}`
-`}`
-
-we need that photon count is a reflectance proxy:
-
-$$
-\rho \propto N_{\text{photons}}
-$$
-
-We get thousands of lines per second (so that resolution is 10m at speed 7.5 km/s)
-
----
-
-### Sentinel 1
-
-`Packet {`
-
-    `header {`
-        `timestamp_tx`
-        `timestamp_rx`
-        `pulse_index`
-        `swath_id`
-        `polarization`
-    `}`
-
-    `data {`
-        `samples[] = [`
-            `(I₀, Q₀),`
-            `(I₁, Q₁),`
-            `...`
-            `(I_N, Q_N)`
-        `]`
-    `}`
-
-    `metadata {`
-        `satellite_position`
-        `satellite_velocity`
-        `PRF`
-        `sampling_rate`
-        `radar_frequency`
-    `}`
-`}`
-
-Complex signal:
-
-$$
-s = I + iQ
-$$

@@ -543,3 +543,326 @@ Additive electronic noise affecting low-intensity areas.
 <p>
 Less significant than speckle.
 </p>
+
+
+<h2>Level 2: Signal Normalization & Feature Extraction</h2>
+
+<hr>
+
+<p>
+At this stage, we no longer work with the raw signal or even directly with intensity.
+We work with quantities that are comparable across space and time.
+</p>
+
+<p>
+Important idea:
+</p>
+
+<p>
+All our measurements are affected by acquisition conditions:
+</p>
+
+<ul>
+  <li>antenna gain</li>
+  <li>transmitted power</li>
+  <li>system losses</li>
+  <li>electronics response</li>
+  <li>processing scaling</li>
+</ul>
+
+<p>
+So we consider that what we measure is proportional to the true signal:
+</p>
+
+<p>
+$$ I \propto C \cdot (\text{true backscatter}) $$
+</p>
+
+<p>
+where $$ C $$ is a calibration constant.
+</p>
+
+<p>
+We will not detail this part, but it is important to keep in mind that all values are scaled versions of the true signal.
+</p>
+
+<hr>
+
+<h3>Sigma naught (σ⁰)</h3>
+
+<p>
+The measured intensity depends on:
+</p>
+
+<ul>
+  <li>distance to the satellite</li>
+  <li>angle of observation</li>
+  <li>system scaling</li>
+</ul>
+
+<p>
+So two identical surfaces can produce different measured intensities.
+</p>
+
+<p>
+Goal:
+</p>
+
+<p>
+transform measured intensity → intrinsic surface response
+</p>
+
+<p>
+Intuition:
+</p>
+
+<ul>
+  <li>If we shine a flashlight on a wall and move away → brightness decreases</li>
+  <li>If we tilt the wall → brightness also changes</li>
+</ul>
+
+<p>
+σ⁰ standardizes the measurement to remove these effects.
+</p>
+
+<h4>Distance correction</h4>
+
+<p>
+Energy spreads with distance:
+</p>
+
+<p>
+$$ I \propto \frac{1}{R^2} $$
+</p>
+
+<p>
+Correction:
+</p>
+
+<p>
+$$ I \cdot R^2 $$
+</p>
+
+<h4>Incidence angle correction</h4>
+
+<p>
+If the radar hits at angle $$ \theta $$:
+</p>
+
+<ul>
+  <li>energy is spread over a larger surface</li>
+  <li>less energy per unit area</li>
+</ul>
+
+<p>
+Correction:
+</p>
+
+<p>
+$$ \frac{1}{\cos(\theta)} $$
+</p>
+
+<h4>Final expression</h4>
+
+<p>
+$$ \sigma^0 \propto \frac{I \cdot R^2}{\cos(\theta)} $$
+</p>
+
+<p>
+Reminder: $$ \theta $$ is typically between 20° and 45°.
+</p>
+
+<hr>
+
+<h3>Link with previous signal model</h3>
+
+<p>
+From previous section:
+</p>
+
+<p>
+$$ |s|^2 \sim \sigma \cdot \text{Exp}(1) $$
+</p>
+
+<ul>
+  <li>$$ \sigma $$ = measured backscatter power</li>
+  <li>$$ \sigma^0 $$ = normalized intrinsic backscatter</li>
+</ul>
+
+<p>
+Important:
+</p>
+
+<p>
+σ⁰ is still noisy (speckle remains).
+</p>
+
+<hr>
+
+<h3>What σ⁰ enables</h3>
+
+<ul>
+  <li>compare pixels across the image</li>
+  <li>build features (VV, VH, ratios)</li>
+  <li>analyze time series</li>
+  <li>start interpreting surface physics</li>
+</ul>
+
+<hr>
+
+<h3>Gamma naught (γ⁰)</h3>
+
+<p>
+σ⁰ assumes flat terrain.
+</p>
+
+<p>
+But in reality:
+</p>
+
+<ul>
+  <li>flat ground → energy concentrated</li>
+  <li>sloped ground → energy spread</li>
+</ul>
+
+<p>
+Let local slope be $$ \theta_{local} $$.
+</p>
+
+<p>
+Then:
+</p>
+
+<p>
+$$ \gamma^0 \propto \frac{I \cdot R^2}{\cos(\theta_{local})} $$
+</p>
+
+<p>
+Interpretation:
+</p>
+
+<ul>
+  <li>Without γ⁰: slopes facing radar appear too bright</li>
+  <li>Slopes away appear too dark</li>
+  <li>γ⁰ normalizes slope effects</li>
+</ul>
+
+<p>
+To compute $$ \theta_{local} $$:
+</p>
+
+<ul>
+  <li>we use a Digital Elevation Model (DEM)</li>
+</ul>
+
+<hr>
+
+<h3>Backscatter physics</h3>
+
+<p>
+Now:
+</p>
+
+<p>
+pixel = $$ \gamma^0 $$
+</p>
+
+<p>
+We interpret it through three main drivers:
+</p>
+
+<p>
+$$ \gamma^0 = f(\text{roughness}, \text{moisture}, \text{structure}) $$
+</p>
+
+---
+
+<h4>Roughness</h4>
+
+<p>
+Roughness is relative to wavelength:
+</p>
+
+<p>
+$$ \lambda \approx 5.6 \text{ cm} $$
+</p>
+
+<p>
+Important intuition:
+</p>
+
+<ul>
+  <li>A surface smooth relative to λ reflects energy away (specular reflection)</li>
+  <li>A rough surface scatters energy in multiple directions → some returns to radar</li>
+</ul>
+
+<p>
+Small height variations also induce strong phase variations (as seen earlier).
+</p>
+
+<p>
+Backscatter is directional, not isotropic.
+</p>
+
+---
+
+<h4>Moisture</h4>
+
+<p>
+Water increases reflectivity:
+</p>
+
+<ul>
+  <li>dry soil → weak interaction</li>
+  <li>wet soil → strong interaction</li>
+</ul>
+
+---
+
+<h4>Structure</h4>
+
+<p>
+Describes how 2D or 3D the surface is.
+</p>
+
+<ul>
+  <li><b>Surface scattering</b>: simple reflection (bare soil, fields)</li>
+  <li><b>Volume scattering</b>: multiple internal reflections (vegetation)</li>
+</ul>
+
+<p>
+In volume scattering, the signal bounces inside the medium → complex return.
+</p>
+
+<hr>
+
+<h3>Polarization (VV vs VH)</h3>
+
+<p>
+Radar waves have a direction of oscillation.
+</p>
+
+<ul>
+  <li>VV: same orientation on emission and reception</li>
+  <li>VH: rotated polarization</li>
+</ul>
+
+<p>
+Interpretation:
+</p>
+
+<ul>
+  <li>Smooth surfaces preserve polarization → strong VV, weak VH</li>
+  <li>Complex structures scramble polarization → strong VH</li>
+</ul>
+
+<hr>
+
+<h3>Typical surface responses</h3>
+
+<ul>
+  <li><b>Water</b>: smooth, specular → very dark</li>
+  <li><b>Crops</b>: moderate roughness, volume scattering → temporal variability</li>
+  <li><b>Forest</b>: strong volume scattering, depolarization → bright VH</li>
+  <li><b>Urban</b>: double-bounce reflections → very bright (especially VV)</li>
+</ul>

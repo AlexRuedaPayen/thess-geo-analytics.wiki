@@ -1,412 +1,545 @@
-<h3>Level 1: decoding image</h3>
+<h1>ARD from Ingestion</h1>
 
-<h4>Sentinel-1</h4>
+<hr>
+
+<h2>Level 1: decoding image</h2>
+
+<h3>Sentinel 1</h3>
+
+<hr>
+
+<h4>Plan</h4>
 
 <p>
-Level-1 processing for Sentinel-1 can be seen as four main steps:
-</p>
-
-<p>
-Raw signal \( s[n,m] \)<br>
-→ Range compression<br>
-→ Azimuth compression (SAR focusing)<br>
-→ Detection (intensity)<br>
-→ Geometric projection<br>
+RAW SIGNAL $$ s[n,m] $$ 
+→ Range compression 
+→ Azimuth compression (SAR focusing) 
+→ Detection (intensity) 
+→ Geometric projection 
 → Level-1 product (SLC or GRD)
 </p>
 
 <hr>
 
-<h5>Signal indexing</h5>
+<h4>Received signal (telemetry)</h4>
 
 <p>
-We first describe the raw received signal with two indices:
-</p>
-
-<p>
-$$
-s[n,m]
-$$
+We receive a signal indexed by two variables:
 </p>
 
 <ul>
-  <li><strong>m</strong>: pulse index, which is also the satellite position along its trajectory at the moment of emission</li>
-  <li><strong>n</strong>: reception-time index within that pulse</li>
+  <li><b>m</b>: pulse index (equivalent to satellite position along the trajectory)</li>
+  <li><b>n</b>: time of reception within a pulse (fast time)</li>
 </ul>
 
 <p>
-So:
+Azimuth corresponds to the direction along the swath (trajectory of the satellite).
+</p>
+
+<p>
+Each pulse corresponds to:
 </p>
 
 <ul>
-  <li><strong>m</strong> moves along the swath, following the satellite trajectory</li>
-  <li><strong>n</strong> samples what is received after emission</li>
+  <li>a short emission phase</li>
+  <li>a reception phase where the signal propagates and comes back</li>
 </ul>
 
 <p>
-Azimuth here is the direction along the swath, that is, along the satellite trajectory.  
-In practice, we can think of it as one line among the family of lines parallel to the swath and intersecting the illuminated footprint.
+Important intuition:
+</p>
+
+<ul>
+  <li>Between two pulses, the radar continues receiving echoes from previous emissions</li>
+  <li>In an ideal model, pulses would not overlap</li>
+  <li>In reality, overlaps exist and are handled mathematically during processing</li>
+</ul>
+
+<p>
+Each received sample corresponds to a propagation delay:
+</p>
+
+<p>$$ R = \frac{c \Delta t}{2} $$</p>
+
+<p>
+with $$ c $$ the speed of light.
 </p>
 
 <p>
-Intuition:
-each received value \( s[n,m] \) is not yet a pixel. It is just one measurement taken for one pulse and one reception time.
+So the raw signal is fundamentally:
+</p>
+
+<p>
+a mixture of echoes coming from many points at different distances and different positions along the swath.
 </p>
 
 <hr>
 
-<h5>1. Range compression</h5>
+<h4>Data Processing by ESA</h4>
+
+<h5>Range compression</h5>
 
 <p>
-Idea:
-extract the value of the aggregated signal coming from points at equal distance from the satellite for a given pulse.
+Idea: extract the contribution of signals coming from a fixed distance to the satellite.
 </p>
 
 <p>
-We call this an <strong>iso-range curve</strong>.
+All points satisfying:
+</p>
+
+<p>$$ \|P - S(m)\| = R $$</p>
+
+<p>
+form an <b>iso-range curve</b>.
 </p>
 
 <p>
-Its equation is:
+Important intuition:
 </p>
 
 <p>
-$$
-\|P - S(m)\| = R
-$$
-</p>
-
-<ul>
-  <li><strong>P</strong>: point on the ground</li>
-  <li><strong>S(m)</strong>: satellite position at pulse \(m\)</li>
-  <li><strong>R</strong>: distance from satellite to ground point</li>
-</ul>
-
-<p>
-So for one pulse \(m\), all ground points at the same distance form one iso-range curve.
+At a given pulse position, the radar does not observe a single point but all points located at the same distance.
 </p>
 
 <p>
-The received signal for that range bin can be viewed as an aggregation over that curve:
+So the received signal at a given delay is:
 </p>
 
 <p>
-$$
-s[n,m] = \int_{x \in \text{iso-range curve}} \sigma(x)\,dx
-$$
+an aggregation of contributions from all points along that iso-range curve.
 </p>
 
 <p>
-The goal of range compression is to isolate the contribution corresponding to one emitted chirp delay.
+We can think of:
+</p>
+
+<p>$$ S[n,m] = \int_{\text{iso-range curve}} \text{signal}(P)\, dP $$</p>
+
+<p>
+To isolate this contribution, we correlate the received signal with the emitted chirp:
 </p>
 
 <p>
-To do that, we compare the received signal with the emitted one by matched filtering.
+$$ s[n,m] = \int s_{\text{received}}(t)\,\overline{s_{\text{emitted}}(t - n)}\,dt $$
 </p>
 
 <p>
-Using an inner product:
+Equivalent scalar product:
 </p>
 
 <p>
-$$
-\langle s_{\mathrm{received}}, \overline{s_{\mathrm{emitted}}} \rangle
-$$
+$$ \langle s_{\text{received}}, \overline{s_{\text{emitted}}} \rangle $$
 </p>
 
 <p>
-The bar denotes the complex conjugate.
-</p>
-
-<p>
-Equivalent integral form:
-</p>
-
-<p>
-$$
-\int s_{\mathrm{received}}(t)\,\overline{s_{\mathrm{emitted}}(t)}\,dt
-$$
-</p>
-
-<p>
-Intuition:
-for a fixed frequency component of the chirp, the received signal is:
+Interpretation (key intuition):
 </p>
 
 <ul>
-  <li>either aligned with the emitted signal, so it adds constructively</li>
-  <li>or not aligned, so it compensates or cancels</li>
+  <li>At a fixed frequency (corresponding to a moment in the chirp), signals coming from the correct distance are in phase</li>
+  <li>The conjugation aligns phases and reinforces these contributions</li>
+  <li>Signals with different frequencies (coming from other delays) are orthogonal and cancel out</li>
 </ul>
 
 <p>
-So after this operation we no longer have a signal evolving in time in the same way.  
-We now have a compressed amplitude associated with one distance bin.
+Important nuance:
 </p>
 
-<p>
-Later, energy will come from:
-</p>
+<ul>
+  <li>This operation filters frequency mismatch (incoherence in delay)</li>
+  <li>It does NOT remove phase differences between coherent signals</li>
+  <li>So geometry information (phase) is preserved</li>
+</ul>
 
 <p>
-$$
-|s|^2
-$$
+After this step:
 </p>
 
+<ul>
+  <li>we no longer have a time signal</li>
+  <li>we have a complex amplitude associated with a distance</li>
+</ul>
+
 <p>
-Range compression therefore means:
-compressing all azimuth contributions into one distance coordinate.
+This compresses all azimuth contributions into a distance bin.
 </p>
 
 <hr>
 
-<h5>2. Azimuth compression (SAR focusing)</h5>
+<h5>Azimuth compression (SAR focusing)</h5>
 
 <p>
-After range compression, we know the distance coordinate, but not yet the exact position along azimuth.
+Goal: resolve position along the satellite trajectory.
 </p>
 
 <p>
-We now use Doppler information.
+We now exploit the Doppler effect.
 </p>
 
 <p>
-Doppler frequency is linked to the variation of the distance between satellite and target over time.
+Doppler frequency is related to relative motion:
 </p>
 
-<p>
-We define the <strong>iso-Doppler curve</strong> as the set of points with the same Doppler frequency.
-</p>
+<p>$$ f_D \propto \frac{d}{dt} \|P - S(t)\| $$</p>
 
 <p>
-A simplified relation is:
-</p>
-
-<p>
-$$
-f_D \propto \frac{d}{dt}\|P - S(t)\|
-$$
-</p>
-
-<p>
-where:
+Important intuition:
 </p>
 
 <ul>
-  <li><strong>P</strong>: ground point</li>
-  <li><strong>S(t)</strong>: satellite position as a function of time</li>
-  <li><strong>f_D</strong>: Doppler frequency</li>
+  <li>The same ground point is observed multiple times as the satellite moves</li>
+  <li>Each observation has a slightly different phase and Doppler frequency</li>
+  <li>This variation encodes the position of the point along the azimuth direction</li>
 </ul>
 
 <p>
-Intuition:
-the same iso-range curve contains many possible ground points.  
-To separate them, we use how the signal frequency changes because the satellite is moving.
+We define iso-Doppler curves:
 </p>
 
 <p>
-So:
+points that share the same Doppler frequency.
+</p>
+
+<p>
+Key geometric idea:
 </p>
 
 <ul>
-  <li>range gives one curve</li>
-  <li>Doppler gives another curve</li>
-  <li>their intersection identifies the target location</li>
+  <li>iso-range gives a distance constraint</li>
+  <li>iso-Doppler gives a velocity (azimuth) constraint</li>
+  <li>their intersection defines a point</li>
 </ul>
 
 <p>
-To do that, we sum signals across pulses \(m\), at fixed range position, and decompose them into Doppler frequencies.
-</p>
-
-<p>
-This is why FFT is used:
-it projects the azimuth signal onto the Doppler-frequency basis.
-</p>
-
-<p>
-In simplified form:
-</p>
-
-<p>
-$$
-s[n] = \sum_m s[n,m]
-$$
-</p>
-
-<p>
-and then this azimuth signal is analyzed in frequency.
-</p>
-
-<p>
-Intuition:
-each Doppler frequency corresponds to one azimuth location.
-</p>
-
-<p>
-At the end of azimuth compression, we obtain a grid over the illuminated area.
-But at this stage, a pixel is still a complex signal, not yet just a brightness value.
-</p>
-
-<hr>
-
-<h5>3. Detection (convert to intensity)</h5>
-
-<p>
-After focusing, we remove phase and keep energy.
-</p>
-
-<p>
-We compute the norm of the complex signal:
-</p>
-
-<p>
-$$
-|s| = \sqrt{I^2 + Q^2}
-$$
-</p>
-
-<p>
-or equivalently the intensity:
-</p>
-
-<p>
-$$
-|s|^2
-$$
-</p>
-
-<p>
-Brightness here corresponds to the strength of the backscatter.
-</p>
-
-<p>
-At this point, the signal is no longer in the original field unit form.  
-After correlation and compression, what we keep is effectively an amplitude, then a power-like quantity.
-</p>
-
-<p>
-The intensity depends on:
+Processing:
 </p>
 
 <ul>
-  <li>surface roughness</li>
-  <li>moisture</li>
-  <li>structure</li>
+  <li>For a fixed range index $$ n $$, we collect signals across pulses $$ m $$</li>
+  <li>This forms a signal over slow-time (azimuth)</li>
+  <li>We project this signal onto Doppler frequency components (FFT)</li>
 </ul>
 
 <p>
-Intuition:
+Interpretation:
 </p>
 
 <ul>
-  <li>if the surface is rough at the scale of the wavelength, more energy returns</li>
-  <li>if it is smooth, energy is more easily deflected away</li>
-  <li>water changes the interaction strongly, both in energy and sometimes in field orientation</li>
+  <li>Each Doppler frequency corresponds to a specific azimuth location</li>
+  <li>By aligning phases correctly across pulses, contributions from the same ground point add constructively</li>
+  <li>Contributions from other points cancel</li>
+</ul>
+
+<p>
+This is the core SAR mechanism:
+</p>
+
+<p>$$ \sum_i s_i \quad \text{(with phase alignment)} $$</p>
+
+<p>
+Synthetic aperture intuition:
+</p>
+
+<ul>
+  <li>We simulate a very long antenna by combining observations over time</li>
+  <li>The longer the synthetic aperture, the finer the azimuth resolution</li>
+</ul>
+
+<p>
+After this step:
+</p>
+
+<ul>
+  <li>we obtain a 2D grid (range, azimuth)</li>
+  <li>each pixel is still a complex value (amplitude + phase)</li>
 </ul>
 
 <hr>
 
-<h5>4. Geometric projection</h5>
+<h5>Detection</h5>
 
 <p>
-At this stage we have energy values on a grid defined in:
+We convert the complex signal into intensity:
+</p>
+
+<p>$$ I = |s|^2 $$</p>
+
+<p>
+Important intuition:
 </p>
 
 <ul>
-  <li>range</li>
-  <li>azimuth</li>
+  <li>We remove phase information</li>
+  <li>We keep only the energy (backscatter strength)</li>
 </ul>
 
 <p>
-But this grid is not yet a regular Earth map.
-</p>
-
-<p>
-Distances are not horizontal, because acquisition is side-looking and terrain introduces distortions.
-</p>
-
-<p>
-So we project the data onto the Earth surface.
-</p>
-
-<p>
-This uses:
+At this stage:
 </p>
 
 <ul>
-  <li>satellite position</li>
-  <li>timing</li>
-  <li>a Digital Elevation Model (DEM)</li>
+  <li>the signal is no longer a physical electromagnetic field</li>
+  <li>it is a relative power measurement</li>
 </ul>
 
 <p>
-We map:
-</p>
-
-<p>
-$$
-(\text{range}, \text{azimuth}) \rightarrow (\text{latitude}, \text{longitude}, \text{elevation})
-$$
-</p>
-
-<p>
-The ground point \(P\) is obtained as the solution of three constraints:
+Intensity depends on:
 </p>
 
 <ul>
-  <li>range equation</li>
-  <li>Doppler equation</li>
-  <li>terrain constraint</li>
+  <li>surface roughness (micro-geometry)</li>
+  <li>moisture (affects dielectric properties)</li>
+  <li>structure (vegetation, orientation)</li>
+</ul>
+
+<hr>
+
+<h5>Geometric projection</h5>
+
+<p>
+The image grid is defined in (range, azimuth), not in geographic coordinates.
+</p>
+
+<p>
+Distances are slanted (not horizontal), and terrain distorts geometry.
+</p>
+
+<p>
+We solve for point $$ P $$ such that:
+</p>
+
+<ul>
+  <li>$$ \|P - S(t)\| = R $$ (range equation)</li>
+  <li>Doppler equation (azimuth constraint)</li>
+  <li>$$ P \in \text{DEM} $$ (terrain constraint)</li>
 </ul>
 
 <p>
-Terrain constraint:
+This is known as Range-Doppler Terrain Correction.
 </p>
 
 <p>
-$$
-P \in \text{DEM surface}
-$$
+We then interpolate the irregular grid into a regular grid (latitude, longitude).
 </p>
 
 <p>
-This is the basis of Range-Doppler Terrain Correction.
+Common method: bilinear interpolation.
 </p>
 
 <p>
-After that, we turn the irregular grid into a regular grid by interpolation.
+Important intuition:
+</p>
+
+<ul>
+  <li>we assume local smoothness of the signal</li>
+  <li>this assumption can fail at sharp edges</li>
+</ul>
+
+<hr>
+
+<h4>Errors of measurement</h4>
+
+<h5>Speckles</h5>
+
+<p>
+Each pixel corresponds to an area (~100 m²) containing many scatterers.
 </p>
 
 <p>
-A common method is bilinear interpolation.
+Each scatterer contributes with a phase:
+</p>
+
+<p>$$ \phi = \frac{4\pi}{\lambda} R $$</p>
+
+<p>
+With $$ \lambda \approx 5.6 \text{ cm} $$:
+</p>
+
+<p>$$ \frac{d\phi}{dR} \approx 224 \text{ rad/m} $$</p>
+
+<p>
+So even millimeter-scale variations create large phase shifts.
 </p>
 
 <p>
-Intuition:
-once distance, azimuth, satellite position, and terrain elevation are matched, we still need to resample values onto a regular Earth-referenced raster.
+Model:
+</p>
+
+<p>$$ s = \sum a_i e^{i\phi_i}, \quad \phi_i \sim \mathcal{U}(0, 2\pi) $$</p>
+
+<p>
+By central limit theorem:
+</p>
+
+<p>$$ s \sim \mathcal{CN}(0, \sigma^2) $$</p>
+
+<p>
+Intensity distribution:
+</p>
+
+<p>$$ |s|^2 \sim \sigma^2 \cdot \text{Exp}(1) $$</p>
+
+<p>
+Interpretation:
+</p>
+
+<ul>
+  <li>there is an underlying true value $$ \sigma $$</li>
+  <li>noise is multiplicative: $$ I = \sigma \cdot \epsilon $$ with $$ \epsilon \sim \text{Exp}(1) $$</li>
+</ul>
+
+<p>
+Correction methods:
+</p>
+
+<ul>
+  <li>temporal averaging (reduce speckle, lose temporal detail)</li>
+  <li>spatial filtering (neighbour averaging)</li>
+</ul>
+
+<p>
+Important:
+</p>
+
+<ul>
+  <li>Range compression preserves phase</li>
+  <li>Azimuth compression preserves phase</li>
+  <li>Detection removes phase → speckle remains</li>
+</ul>
+
+<hr>
+
+<h5>Geometric distortions</h5>
+
+<p><b>Foreshortening:</b> slopes facing the radar appear compressed (points with different ground distance have similar slant range).</p>
+
+<p><b>Layover:</b> top of objects appears before bottom → mapping is not injective (irreversible).</p>
+
+<p><b>Shadow:</b> radar cannot see behind steep terrain → no solution to $$ \|P - S(t)\| = R $$.</p>
+
+<p>
+Some distortions are partially correctable, others are not.
 </p>
 
 <hr>
 
-<h5>Result</h5>
+<h5>Radiometric distortion</h5>
 
 <p>
-At the end of these steps, we obtain a Level-1 product:
+Backscatter depends on incidence angle and distance:
+</p>
+
+<p>$$ I \propto \sigma^0 \frac{\cos(\theta)}{R^2} $$</p>
+
+<p>
+ESA normalizes to:
+</p>
+
+<p>$$ \sigma^0 = I \frac{R^2}{\cos(\theta)} $$</p>
+
+<p>
+We obtain reflectivity as if measured:
 </p>
 
 <ul>
-  <li><strong>SLC</strong> if we keep the focused complex signal</li>
-  <li><strong>GRD</strong> if we keep detected and projected intensity values</li>
+  <li>at unit distance</li>
+  <li>with perpendicular incidence</li>
 </ul>
 
+<hr>
+
+<h5>Interpolation errors</h5>
+
 <p>
-So the logic is:
+We assume local smoothness when interpolating.
+</p>
+
+<p>
+Issues arise at:
 </p>
 
 <ul>
-  <li>raw received signal</li>
-  <li>compress in range</li>
-  <li>compress in azimuth</li>
-  <li>convert to intensity if needed</li>
-  <li>project onto Earth coordinates</li>
+  <li>sharp edges</li>
+  <li>high gradients</li>
 </ul>
+
+<p>
+These areas are less reliable.
+</p>
+
+<hr>
+
+<h5>Coherence loss</h5>
+
+<p>
+Coherence measures phase stability between two observations:
+</p>
+
+<p>
+$$ \gamma = \frac{E[s_1 \overline{s_2}]}{\sqrt{E[|s_1|^2] E[|s_2|^2]}} $$
+</p>
+
+<ul>
+  <li>γ = 1 → perfectly coherent</li>
+  <li>γ = 0 → random</li>
+</ul>
+
+<p>
+Interpretation:
+</p>
+
+<ul>
+  <li>If the scene is unchanged: $$ s_2 \approx s_1 e^{i\phi} $$</li>
+  <li>If the scene changes: coherence decreases</li>
+</ul>
+
+<p>
+Used for:
+</p>
+
+<ul>
+  <li>deformation measurement</li>
+  <li>elevation estimation</li>
+  <li>classification</li>
+</ul>
+
+<hr>
+
+<h5>Aliasing</h5>
+
+<p>
+Occurs when sampling rate is too low relative to satellite motion.
+</p>
+
+<p>
+Rare in Sentinel systems due to safeguards.
+</p>
+
+<hr>
+
+<h5>Resolution vs pixel</h5>
+
+<p>
+Resolution is determined by:
+</p>
+
+<ul>
+  <li>bandwidth (range resolution)</li>
+  <li>synthetic aperture length (azimuth resolution)</li>
+</ul>
+
+<p>
+Pixel size is a sampling choice and must match acquisition constraints.
+</p>
+
+<hr>
+
+<h5>Thermal noise</h5>
+
+<p>
+Additive electronic noise affecting low-intensity areas.
+</p>
+
+<p>
+Less significant than speckle.
+</p>

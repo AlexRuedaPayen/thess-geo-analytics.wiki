@@ -1400,3 +1400,241 @@ Typical interpretations:
   <li><strong>Forest</strong>: strong volume scattering, often strong VH.</li>
   <li><strong>Urban</strong>: strong double-bounce, often very bright, especially in VV.</li>
 </ul>
+
+<hr>
+
+<h3>How the Level-1 data is actually stored</h3>
+
+<p>
+At the end of Level-1 processing, the result is not stored as one single image file.
+It is packaged as one complete <strong>SAFE product folder</strong>.
+This SAFE structure is the standard Sentinel packaging format: it contains the image data itself, the metadata, the calibration information, previews, and the file that describes how all of these pieces are linked together. :contentReference[oaicite:0]{index=0}
+</p>
+
+<p>
+So for me, the right way to think about it is:
+</p>
+
+<p>
+<strong>one Level-1 product = one SAFE directory = one self-described radar product</strong>
+</p>
+
+<p>
+At the top level of that SAFE directory, the central file is:
+</p>
+
+<p><code>manifest.safe</code></p>
+
+<p>
+This file is an XML manifest. It is the global entry point of the product: it lists the product metadata, references the measurement files, references the annotation files, and describes the internal organization of the package. In SAFE terminology, it contains things such as the metadata section and the data object section, which point to the physical files stored inside the product. :contentReference[oaicite:1]{index=1}
+</p>
+
+<hr>
+
+<h4>Top-level product name</h4>
+
+<p>
+The SAFE folder itself has a long standardized name.
+A typical Level-1 Sentinel-1 product name looks like:
+</p>
+
+<p><code>S1A_IW_SLC__1SDV_20240301T052345_20240301T052412_052233_065A1B_1234.SAFE</code></p>
+
+<p>
+I read it block by block:
+</p>
+
+<ul>
+  <li><code>S1A</code> = the satellite unit (for example Sentinel-1A)</li>
+  <li><code>IW</code> = the acquisition mode, here Interferometric Wide swath</li>
+  <li><code>SLC</code> or <code>GRD</code> = the Level-1 product type</li>
+  <li><code>1</code> = the processing level</li>
+  <li><code>S</code> = the product class</li>
+  <li><code>DV</code>, <code>SV</code>, etc. = the polarization mode</li>
+  <li>first timestamp = sensing start time</li>
+  <li>second timestamp = sensing stop time</li>
+  <li>next numeric block = absolute orbit number</li>
+  <li>next hexadecimal block = mission data-take ID</li>
+  <li>last 4-character hexadecimal block = product unique identifier</li>
+</ul>
+
+<p>
+For Level-1 products, the main types are especially:
+</p>
+
+<ul>
+  <li><code>SLC</code> = Single Look Complex</li>
+  <li><code>GRD</code> = Ground Range Detected</li>
+</ul>
+
+<p>
+The final product identifier is derived from the packaged product itself and serves as a compact unique ID for that delivered SAFE product. The Sentinel-1 product naming convention and SAFE packaging structure are defined in the Copernicus Sentinel-1 product documentation. :contentReference[oaicite:2]{index=2}
+</p>
+
+<hr>
+
+<h4>Main folders inside the SAFE product</h4>
+
+<p>
+Inside the SAFE folder, the product is usually organized with a few main subfolders.
+The most important ones are:
+</p>
+
+<ul>
+  <li><code>measurement/</code></li>
+  <li><code>annotation/</code></li>
+  <li><code>preview/</code></li>
+  <li><code>support/</code></li>
+</ul>
+
+<p>
+I can think of them like this:
+</p>
+
+<ul>
+  <li><code>measurement/</code> = the radar image values themselves</li>
+  <li><code>annotation/</code> = the metadata that explains the measurement files</li>
+  <li><code>preview/</code> = quicklook images and display-oriented files</li>
+  <li><code>support/</code> = schemas and support information used to validate or interpret the package</li>
+</ul>
+
+<p>
+This general SAFE organization is explicitly described in the Sentinel-1 product structure. :contentReference[oaicite:3]{index=3}
+</p>
+
+<hr>
+
+<h4>What is in the measurement folder</h4>
+
+<p>
+The actual radar image data is stored in <code>measurement/</code>.
+For Sentinel-1 Level-1, these measurement datasets are stored as <strong>GeoTIFF files</strong>. :contentReference[oaicite:4]{index=4}
+</p>
+
+<p>
+The meaning depends on the Level-1 product type:
+</p>
+
+<ul>
+  <li><strong>SLC</strong>: the data are still <strong>complex</strong>, so they preserve amplitude and phase</li>
+  <li><strong>GRD</strong>: the data are <strong>detected</strong>, so they mainly represent intensity-type image values in ground-range geometry</li>
+</ul>
+
+<p>
+So in practice:
+</p>
+
+<ul>
+  <li>SLC is the product to use when phase matters</li>
+  <li>GRD is the product to use when I mainly want a radar image already turned into detected ground-range data</li>
+</ul>
+
+<p>
+For TOPSAR SLC products, there is typically one measurement file per swath and per polarization. GRD products are less fragmented because they are already detected and merged in a simpler image form. :contentReference[oaicite:5]{index=5}
+</p>
+
+<hr>
+
+<h4>What is in the annotation folder</h4>
+
+<p>
+The <code>annotation/</code> folder contains XML metadata files that describe how to interpret the image data.
+This is where the product becomes really self-explained.
+</p>
+
+<p>
+These annotation files include, among other things:
+</p>
+
+<ul>
+  <li>general product information,</li>
+  <li>image annotation,</li>
+  <li>Doppler information,</li>
+  <li>geolocation grid information,</li>
+  <li>antenna pattern information,</li>
+  <li>swath timing information,</li>
+  <li>calibration information,</li>
+  <li>noise information.</li>
+</ul>
+
+<p>
+So the idea is:
+</p>
+
+<ul>
+  <li>the measurement file stores the raster values,</li>
+  <li>the annotation files explain the acquisition geometry, calibration, timing, and interpretation rules for those values.</li>
+</ul>
+
+<p>
+The Sentinel-1 product specification explicitly describes these annotation datasets and their role in product use, calibration, quality assessment, and post-processing. :contentReference[oaicite:6]{index=6}
+</p>
+
+<hr>
+
+<h4>Internal file names</h4>
+
+<p>
+The SAFE folder name is the high-level product name.
+Inside the product, the individual files also follow a naming convention, usually in lower-case with hyphen-separated fields.
+</p>
+
+<p>
+So there are really two naming levels:
+</p>
+
+<ul>
+  <li>the <strong>product name</strong> of the SAFE directory</li>
+  <li>the <strong>component file names</strong> inside that directory</li>
+</ul>
+
+<p>
+This means that when I identify a Sentinel-1 Level-1 product, the main external identifier is usually the SAFE folder name itself, while the internal files are the technical components referenced by <code>manifest.safe</code>. :contentReference[oaicite:7]{index=7}
+</p>
+
+<hr>
+
+<h4>What metadata matters most in practice</h4>
+
+<p>
+When I open a Level-1 product, the metadata I usually care about first is:
+</p>
+
+<ul>
+  <li>mission and satellite unit (<code>S1A</code>, etc.)</li>
+  <li>acquisition mode (<code>IW</code>, <code>EW</code>, <code>SM</code>, ...)</li>
+  <li>product type (<code>SLC</code> or <code>GRD</code>)</li>
+  <li>polarization mode</li>
+  <li>sensing start and stop times</li>
+  <li>absolute orbit number</li>
+  <li>data-take identifier</li>
+  <li>calibration metadata</li>
+  <li>geolocation grid</li>
+  <li>Doppler and timing metadata</li>
+</ul>
+
+<p>
+So the product name already tells me a lot before I even open the annotation files, and then the XML metadata refines everything needed for actual processing. :contentReference[oaicite:8]{index=8}
+</p>
+
+<hr>
+
+<h4>Short summary</h4>
+
+<p>
+So at the end of Level-1, the data is stored like this:
+</p>
+
+<ul>
+  <li><strong>container</strong>: one <code>.SAFE</code> folder</li>
+  <li><strong>global manifest</strong>: <code>manifest.safe</code></li>
+  <li><strong>image data</strong>: GeoTIFF files in <code>measurement/</code></li>
+  <li><strong>metadata</strong>: XML files in <code>annotation/</code></li>
+  <li><strong>preview</strong>: quicklook files in <code>preview/</code></li>
+  <li><strong>support</strong>: schema/support files in <code>support/</code></li>
+  <li><strong>main identifier</strong>: the SAFE product name itself</li>
+</ul>
+
+<p>
+So the final Level-1 result is not just “an image”, but really a structured radar product with both the measurements and everything needed to interpret them correctly. :contentReference[oaicite:9]{index=9}
+</p>

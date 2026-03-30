@@ -15,7 +15,7 @@ So it actively sends a signal and measures what comes back (backscatter).
 <ul>
 <li>Altitude: ~700 km</li>
 <li>Speed: ~7.5 km/s</li>
-<li>Orbital period: ~100 minutes (not 1000)</li>
+<li>Orbital period: ~100 minutes</li>
 <li>Orbit: near-polar, sun-synchronous</li>
 <li>Ascending or descending passes (this will matter later)</li>
 </ul>

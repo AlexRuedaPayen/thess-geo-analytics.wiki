@@ -2464,3 +2464,67 @@ So at the end of Level-1, the data is stored like this:
 <p>
 So the final Level-1 result is not just “an image”, but really a structured radar product with both the measurements and everything needed to interpret them correctly.
 </p>
+
+<h2>Further Reading</h2>
+
+<ul>
+  <li>
+    <a href="https://www.esa.int/Applications/Observing_the_Earth/Copernicus/Sentinel-1" target="_blank">
+      ESA Sentinel-1 Mission Overview
+    </a>
+  </li>
+
+  <li>
+    <a href="https://step.esa.int/docs/tutorials/S1TBX%20SAR%20Basics%20Tutorial.pdf" target="_blank">
+      ESA SAR Basics Tutorial (SNAP Toolbox)
+    </a>
+  </li>
+
+  <li>
+    <a href="https://earthdata.nasa.gov/s3fs-public/2025-04/SARHB_FullRes_2019.pdf" target="_blank">
+      NASA SAR Handbook (Full Guide)
+    </a>
+  </li>
+
+  <li>
+    <a href="https://learn.arcgis.com/en/projects/process-sentinel-1-sar-data/" target="_blank">
+      ArcGIS Tutorial – Process Sentinel-1 SAR Data
+    </a>
+  </li>
+
+  <li>
+    <a href="https://step.esa.int/main/toolboxes/snap/" target="_blank">
+      ESA SNAP Toolbox (Official Processing Software)
+    </a>
+  </li>
+
+  <li>
+    <a href="https://sentinels.copernicus.eu/web/sentinel/user-guides/sentinel-1-sar" target="_blank">
+      Copernicus Sentinel-1 User Guide
+    </a>
+  </li>
+
+  <li>
+    <a href="https://sentinels.copernicus.eu/documents/247904/1877131/Sentinel-1-Product-Specification" target="_blank">
+      Sentinel-1 Product Specification (SAFE, SLC, GRD)
+    </a>
+  </li>
+
+  <li>
+    <a href="https://sentinels.copernicus.eu/documents/247904/1877131/Sentinel-1-Level-1-Product-Definition" target="_blank">
+      Sentinel-1 Level-1 Product Definition
+    </a>
+  </li>
+
+  <li>
+    <a href="https://forum.step.esa.int/" target="_blank">
+      ESA STEP Forum (Community Discussions and Practical Help)
+    </a>
+  </li>
+
+  <li>
+    <a href="https://www.researchgate.net/publication/352093249_Sentinel-1_Level_1_Detailed_Algorithm_Definition" target="_blank">
+      Sentinel-1 Level-1 Detailed Algorithm Definition (Advanced)
+    </a>
+  </li>
+</ul>

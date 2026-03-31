@@ -1566,14 +1566,30 @@ So γ<sup>0</sup> is useful when I want to reduce terrain-induced brightness bia
 
 <hr>
 
-<h2>Level 2 : Backscatter physics</h2>
+<h2>Level 2 : Backscatter physics, features, time series, and masking</h2>
 
 <p>
-Once the image is calibrated, I can interpret the backscatter as depending mainly on three drivers:
+At this stage, I no longer look at the signal as raw radar measurement only. I now have a calibrated backscatter quantity, and I want to interpret it physically.
+</p>
+
+<p>
+So, very roughly, I can think of one pixel as:
 </p>
 
 <p>$$
-\gamma^0 = f(\text{roughness}, \text{moisture}, \text{structure})
+\text{pixel} \approx \gamma^0
+$$</p>
+
+<p>
+This does not mean the pixel has only one meaning. On the contrary, it means several physical causes are mixed together in one value, and I now want to separate them as much as possible.
+</p>
+
+<p>
+A compact way to write that is:
+</p>
+
+<p>$$
+\gamma^0 = f(\text{roughness},\text{moisture},\text{structure})
 $$</p>
 
 <p>
@@ -1581,83 +1597,552 @@ Here:
 </p>
 
 <ul>
-  <li><strong>γ<sup>0</sup></strong> = calibrated backscatter used as an explanatory variable,</li>
-  <li><strong>f</strong> = abstract relationship linking physical surface properties to the observed signal.</li>
-</ul>
-
-<h3>Roughness</h3>
-
-<p>
-Roughness is always relative to wavelength. For Sentinel-1, the radar wavelength is about 5.6 cm, so a surface that is smooth at meter scale may still be rough at centimeter scale.
-</p>
-
-<ul>
-  <li>smooth surface → mostly specular reflection → weak return to the radar,</li>
-  <li>rough surface → more diffuse scattering → stronger return.</li>
-</ul>
-
-<p>
-So backscatter is directional, not isotropic.
-</p>
-
-<h3>Moisture</h3>
-
-<p>
-Moisture changes dielectric properties. In simple terms:
-</p>
-
-<ul>
-  <li>dry soil usually interacts less strongly,</li>
-  <li>wet soil often produces stronger returns.</li>
-</ul>
-
-<h3>Structure</h3>
-
-<p>
-Structure tells me whether the target behaves more like:
-</p>
-
-<ul>
-  <li>a surface,</li>
-  <li>a volume,</li>
-  <li>or a set of strong reflectors causing multiple bounces.</li>
-</ul>
-
-<p>
-Examples:
-</p>
-
-<ul>
-  <li><strong>surface scattering</strong>: bare soil, water under some conditions, flat fields,</li>
-  <li><strong>volume scattering</strong>: vegetation canopies, forest,</li>
-  <li><strong>double bounce</strong>: urban areas, buildings, trunks over ground.</li>
-</ul>
-
-<h3>Polarization (VV vs VH)</h3>
-
-<p>
-Polarization adds another way to read physical structure:
-</p>
-
-<ul>
-  <li><strong>VV</strong> often stays strong when the target preserves the incoming polarization,</li>
-  <li><strong>VH</strong> becomes stronger when the target depolarizes the wave, which often happens in complex vegetation structure.</li>
-</ul>
-
-<p>
-Typical interpretations:
-</p>
-
-<ul>
-  <li><strong>Water</strong>: usually smooth and specular, so very dark.</li>
-  <li><strong>Crops</strong>: moderate roughness, temporal change, mixed scattering.</li>
-  <li><strong>Forest</strong>: strong volume scattering, often strong VH.</li>
-  <li><strong>Urban</strong>: strong double-bounce, often very bright, especially in VV.</li>
+  <li><strong>\(\gamma^0\)</strong> = terrain-normalized backscatter,</li>
+  <li><strong>roughness</strong> = how irregular the surface is relative to the radar wavelength,</li>
+  <li><strong>moisture</strong> = mainly dielectric response, often linked to water content,</li>
+  <li><strong>structure</strong> = whether the target behaves more like a surface, a volume, or a strong multi-bounce reflector.</li>
 </ul>
 
 <hr>
 
-<h3>How the Level-1 data is actually stored</h3>
+<h3>Backscatter physics</h3>
+
+<h4>Roughness</h4>
+
+<p>
+Roughness is relative to wavelength. For Sentinel-1, the wavelength is about:
+</p>
+
+<p>$$
+\lambda \approx 5.6 \text{ cm}
+$$</p>
+
+<p>
+So roughness is not an absolute notion. A surface that looks smooth at meter scale can still be rough at centimeter scale from the point of view of the radar.
+</p>
+
+<p>
+Because the incidence angle is often in the range 20°–45°, a surface that is smooth relative to the wavelength tends to deflect the wave away from the sensor. In that case, the return to the antenna is weak.
+</p>
+
+<p>
+A surface that is rough relative to the wavelength scatters energy in many directions, so part of that scattered energy comes back to the radar, and the return becomes stronger.
+</p>
+
+<p>
+So in practice:
+</p>
+
+<ul>
+  <li>smooth surface → more specular behavior → weaker return,</li>
+  <li>rough surface → more diffuse scattering → stronger return.</li>
+</ul>
+
+<p>
+This also connects to the earlier phase discussion. A small change in height already changes the phase significantly:
+</p>
+
+<p>$$
+\phi = \frac{4\pi}{\lambda}R
+$$</p>
+
+<p>
+so very small geometric variations inside a pixel can completely change the coherent sum.
+</p>
+
+<p>
+Another important correction to intuition is that backscatter is <strong>directional</strong>, not isotropic. The radar does not just receive “whatever is reflected”; it receives only the part that comes back along its own line of sight.
+</p>
+
+<h4>Moisture</h4>
+
+<p>
+Moisture mainly changes dielectric properties. Water usually makes the interaction with the radar stronger.
+</p>
+
+<p>
+So, in a simplified way:
+</p>
+
+<ul>
+  <li>dry soil → weaker interaction,</li>
+  <li>wet soil → stronger interaction.</li>
+</ul>
+
+<p>
+Of course, geometry and roughness still matter, so moisture is not read directly from one pixel value alone. But it is one of the major drivers of backscatter intensity.
+</p>
+
+<h4>Structure</h4>
+
+<p>
+Structure asks a different question: is the target mainly 2D, mainly 3D, or made of shapes that create strong multi-bounce effects?
+</p>
+
+<p>
+Three standard cases are:
+</p>
+
+<ul>
+  <li><strong>surface scattering</strong> = mostly one reflection on a surface, typical of bare soil or smooth fields,</li>
+  <li><strong>volume scattering</strong> = many internal interactions, typical of vegetation and forest canopies,</li>
+  <li><strong>double bounce</strong> = repeated reflections between surfaces with a favorable geometry, typical of urban structures.</li>
+</ul>
+
+<p>
+In a vegetation canopy, for example, the signal can bounce multiple times inside leaves, branches, stems, and the ground. That produces a more complex return than a simple flat-surface reflection.
+</p>
+
+<hr>
+
+<h3>Polarization (VV vs VH)</h3>
+
+<p>
+The radar wave has a direction of oscillation, so polarization gives extra information about the target.
+</p>
+
+<ul>
+  <li><strong>VV</strong> = same polarization at emission and reception,</li>
+  <li><strong>VH</strong> = vertical at emission, horizontal at reception.</li>
+</ul>
+
+<p>
+A smooth or simple surface tends to preserve polarization more easily, so VV often remains stronger while VH stays weak.
+</p>
+
+<p>
+A complex structure, especially vegetation, tends to scramble or depolarize the wave, so VH becomes stronger.
+</p>
+
+<p>
+So a useful practical reading is:
+</p>
+
+<ul>
+  <li>VV → more linked to surface + oriented structure,</li>
+  <li>VH → more linked to complexity, volume scattering, and depolarization.</li>
+</ul>
+
+<h4>Typical effects</h4>
+
+<ul>
+  <li><strong>Water</strong>: smooth, specular, very dark.</li>
+  <li><strong>Crops</strong>: moderate roughness, volume effects, temporal change.</li>
+  <li><strong>Forest</strong>: strong volume scattering, strong depolarization, often bright in VH.</li>
+  <li><strong>Urban</strong>: strong double bounce, often very bright, especially in VV.</li>
+</ul>
+
+<hr>
+
+<h3>Feature engineering</h3>
+
+<p>
+Once I accept that one calibrated pixel can mix several causes, the next step is to build transformations that separate them a bit better.
+</p>
+
+<p>
+So instead of using only one raw backscatter value, I build features.
+</p>
+
+<p>
+The main families I use are:
+</p>
+
+<ul>
+  <li>raw channels (VV, VH),</li>
+  <li>ratios (such as VV/VH),</li>
+  <li>log-transformed values in dB,</li>
+  <li>temporal features.</li>
+</ul>
+
+<h4>Raw channels (VV, VH)</h4>
+
+<p>
+From Sentinel-1, I often start with the raw calibrated channels:
+</p>
+
+<ul>
+  <li>VV,</li>
+  <li>VH.</li>
+</ul>
+
+<p>
+I interpret them as complementary views of the same target:
+</p>
+
+<ul>
+  <li>VV keeps more of the original polarization, so it is sensitive to surface and some structured reflectors,</li>
+  <li>VH is cross-polarized, so it is more sensitive to complexity and volume scattering.</li>
+</ul>
+
+<p>
+So already at this stage:
+</p>
+
+<ul>
+  <li>high VV with low VH can suggest smooth or strongly oriented reflectors,</li>
+  <li>higher VH can suggest vegetation or structural complexity.</li>
+</ul>
+
+<h4>Ratio</h4>
+
+<p>
+A very common ratio is:
+</p>
+
+<p>$$
+\frac{VV}{VH}
+$$</p>
+
+<p>
+or, in practice, often its logarithmic version.
+</p>
+
+<p>
+The point of a ratio is that some global scaling effects cancel out or at least become weaker:
+</p>
+
+<ul>
+  <li>part of the global intensity scale,</li>
+  <li>some moisture-related common effects,</li>
+  <li>some geometry-related common effects.</li>
+</ul>
+
+<p>
+So the ratio helps isolate structural differences.
+</p>
+
+<p>
+A rough interpretation is:
+</p>
+
+<ul>
+  <li>high VV/VH → smoother or more urban-like / more polarization-preserving targets,</li>
+  <li>low VV/VH → more vegetation-like / more depolarizing targets.</li>
+</ul>
+
+<h4>Log transformation</h4>
+
+<p>
+Backscatter values are often expressed in decibels:
+</p>
+
+<p>$$
+\gamma^0_{\text{dB}} = 10 \log_{10}(\gamma^0)
+$$</p>
+
+<p>
+and similarly for VV or VH channels.
+</p>
+
+<p>
+This is useful for several reasons:
+</p>
+
+<ul>
+  <li>the dynamic range becomes easier to visualize,</li>
+  <li>multiplicative effects become additive in log scale,</li>
+  <li>differences through time become easier to interpret than raw ratios.</li>
+</ul>
+
+<p>
+For example, if:
+</p>
+
+<p>$$
+I = \sigma^2 \varepsilon
+$$</p>
+
+<p>
+with multiplicative speckle factor \( \varepsilon \), then taking the log gives:
+</p>
+
+<p>$$
+\log I = \log(\sigma^2) + \log(\varepsilon)
+$$</p>
+
+<p>
+So in log scale, the multiplicative noise becomes additive. This is often easier to handle statistically.
+</p>
+
+<h4>Temporal features</h4>
+
+<p>
+One image is often difficult to interpret in isolation. Unlike optical imagery, many SAR values are strongly relative to the acquisition context, so one of the best things to do is to compare a pixel through time.
+</p>
+
+<p>
+Common temporal features are:
+</p>
+
+<ul>
+  <li><strong>mean over time</strong> → reduces speckle and gives a more stable central value,</li>
+  <li><strong>difference over time</strong> → detects change,</li>
+  <li><strong>variance over time</strong> → measures stability versus activity.</li>
+</ul>
+
+<p>
+If I have a time series \( x_1, x_2, \dots, x_N \), then:
+</p>
+
+<p>$$
+\mu = \frac{1}{N}\sum_{t=1}^{N} x_t
+$$</p>
+
+<p>$$
+\Delta = x_{t_2} - x_{t_1}
+$$</p>
+
+<p>$$
+\mathrm{Var}(x) = \frac{1}{N}\sum_{t=1}^{N}(x_t-\mu)^2
+$$</p>
+
+<p>
+Here:
+</p>
+
+<ul>
+  <li><strong>μ</strong> = temporal mean,</li>
+  <li><strong>Δ</strong> = temporal difference between two dates,</li>
+  <li><strong>Var(x)</strong> = temporal variance.</li>
+</ul>
+
+<p>
+Interpretation:
+</p>
+
+<ul>
+  <li>stable built structures → low variance,</li>
+  <li>dynamic crops / flood / rain-affected surfaces → higher variance,</li>
+  <li>sudden temporal drop or rise → possible flooding, deforestation, or moisture event.</li>
+</ul>
+
+<h4>Typical feature signatures</h4>
+
+<ul>
+  <li><strong>Vegetation</strong>: VH high, VV/VH low, temporal variation often high.</li>
+  <li><strong>Water</strong>: VV very low, VH very low, usually stable over time if the water body remains present and smooth.</li>
+  <li><strong>Urban</strong>: high VV, often high VV/VH, relatively stable over time.</li>
+</ul>
+
+<hr>
+
+<h3>Time series and stability</h3>
+
+<p>
+This is an important point for interpretation: one SAR image alone is often hard to read. What is “bright” or “dark” depends strongly on the local context, geometry, season, and target structure.
+</p>
+
+<p>
+So in practice, I often compare:
+</p>
+
+<ul>
+  <li>a pixel to itself through time,</li>
+  <li>or a pixel to its neighborhood through time.</li>
+</ul>
+
+<p>
+This gives a temporal signature.
+</p>
+
+<h4>Temporal signatures</h4>
+
+<ul>
+  <li><strong>Crops</strong>: periodic changes linked to growth cycles and harvest,</li>
+  <li><strong>Water</strong>: consistently low backscatter when smooth,</li>
+  <li><strong>Urban</strong>: relatively stable and high.</li>
+</ul>
+
+<h4>Coherence</h4>
+
+<p>
+If I still have access to complex SAR observations, I can also use coherence:
+</p>
+
+<p>$$
+\gamma = \frac{\mathbb{E}[s_1 \overline{s_2}]}{\sqrt{\mathbb{E}[|s_1|^2]\mathbb{E}[|s_2|^2]}}
+$$</p>
+
+<p>
+Here:
+</p>
+
+<ul>
+  <li><strong>γ</strong> = coherence,</li>
+  <li><strong>s<sub>1</sub>, s<sub>2</sub></strong> = two complex SAR observations,</li>
+  <li><strong>\(\overline{s_2}\)</strong> = complex conjugate of \(s_2\),</li>
+  <li><strong>\(\mathbb{E}[\cdot]\)</strong> = expectation or local averaging operator.</li>
+</ul>
+
+<p>
+Coherence measures how stable the phase relation is between two acquisitions.
+</p>
+
+<ul>
+  <li>γ close to 1 → very stable scene,</li>
+  <li>γ close to 0 → strongly changed or decorrelated scene.</li>
+</ul>
+
+<p>
+This is useful for:
+</p>
+
+<ul>
+  <li>deformation,</li>
+  <li>change detection,</li>
+  <li>quality masking,</li>
+  <li>interferometric analysis.</li>
+</ul>
+
+<hr>
+
+<h3>Masking</h3>
+
+<p>
+At Level 2, I also need to decide which pixels should not be analyzed at all. The goal is to transform unreliable measurements into explicit <strong>noData</strong> or masked pixels instead of pretending they contain useful information.
+</p>
+
+<p>
+So I usually think in terms of a few standard masks.
+</p>
+
+<h4>Shadow mask</h4>
+
+<p>
+Shadow areas are regions that the radar simply cannot see because terrain blocks the line of sight.
+</p>
+
+<p>
+These can be estimated from:
+</p>
+
+<ul>
+  <li>radar geometry,</li>
+  <li>incidence angle,</li>
+  <li>DEM.</li>
+</ul>
+
+<h4>Layover mask</h4>
+
+<p>
+Layover is not just “difficult” data, it is geometrically corrupted data: multiple elevations or structures can collapse into the same image location.
+</p>
+
+<p>
+This can be detected using:
+</p>
+
+<ul>
+  <li>slope information,</li>
+  <li>radar viewing geometry,</li>
+  <li>DEM-derived local terrain orientation.</li>
+</ul>
+
+<h4>Noise floor mask</h4>
+
+<p>
+At very low signal levels, thermal noise can dominate. In that regime, the measured backscatter is no longer really informative.
+</p>
+
+<p>
+So one can use a threshold such as:
+</p>
+
+<p>$$
+\gamma^0 < \tau_{\text{noise}}
+$$</p>
+
+<p>
+to mark unreliable low-signal pixels.
+</p>
+
+<p>
+Here:
+</p>
+
+<ul>
+  <li><strong>\(\tau_{\text{noise}}\)</strong> = chosen noise-floor threshold.</li>
+</ul>
+
+<h4>Coherence or quality mask</h4>
+
+<p>
+If coherence or another quality indicator is available, it can also be used as a mask:
+</p>
+
+<p>$$
+\gamma < \tau_{\text{coh}}
+$$</p>
+
+<p>
+meaning that very decorrelated pixels are flagged as unreliable for phase-sensitive or temporal analysis.
+</p>
+
+<h4>Incidence-angle mask</h4>
+
+<p>
+Some analyses also remove pixels observed at too extreme incidence angles, because interpretation becomes less stable there.
+</p>
+
+<p>
+So there can also be a mask based on:
+</p>
+
+<p>$$
+\theta \notin [\theta_{\min},\theta_{\max}]
+$$</p>
+
+<p>
+if I want to keep only a reliable angular range.
+</p>
+
+<hr>
+
+<h3>DEM sources</h3>
+
+<p>
+The DEM is not only for geocoding. It is also useful for:
+</p>
+
+<ul>
+  <li>computing local slope,</li>
+  <li>computing the local surface normal,</li>
+  <li>deriving the local incidence angle,</li>
+  <li>building shadow and layover masks.</li>
+</ul>
+
+<p>
+Typical DEM sources are:
+</p>
+
+<ul>
+  <li><strong>SRTM</strong> (about 30 m resolution),</li>
+  <li><strong>Copernicus DEM</strong> (10 m or 30 m depending on product),</li>
+  <li><strong>ASTER GDEM</strong>.</li>
+</ul>
+
+<hr>
+
+<h3>Summary of Level 2 logic</h3>
+
+<p>
+So the logic at Level 2 is:
+</p>
+
+<ul>
+  <li>start from calibrated backscatter, often γ<sup>0</sup>,</li>
+  <li>interpret it through roughness, moisture, and structure,</li>
+  <li>use polarization and engineered features to separate causes,</li>
+  <li>use time series to stabilize interpretation,</li>
+  <li>and mask pixels that are not physically reliable enough to analyze.</li>
+</ul>
+
+<p>
+So at this point the image is no longer just “a radar image”. It becomes a physically interpretable object, but only if I keep in mind that one pixel value is always a mixture of several causes and several acquisition effects.
+</p>
+
+<h2>Querying Level 1 Products</h3>
 
 <p>
 At the end of Level-1 processing, the result is not stored as one single image file.

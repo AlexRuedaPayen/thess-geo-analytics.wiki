@@ -2241,78 +2241,345 @@ So the logic at Level 2 is:
 So at this point the image is no longer just “a radar image”. It becomes a physically interpretable object, but only if I keep in mind that one pixel value is always a mixture of several causes and several acquisition effects.
 </p>
 
-<h2>Querying Level 1 Products</h3>
+<h2>Querying Level-1 Products</h2>
+
+<h3>What is a scene? What is a product?</h3>
 
 <p>
-At the end of Level-1 processing, the result is not stored as one single image file.
-It is packaged as one complete <strong>SAFE product folder</strong>.
-This SAFE structure is the standard Sentinel packaging format: it contains the image data itself, the metadata, the calibration information, previews, and the file that describes how all of these pieces are linked together.
+Before going into how Sentinel-1 data is stored, I need to clarify what I am actually manipulating.
 </p>
 
 <p>
-So for me, the right way to think about it is:
+A <strong>scene</strong> is the physical acquisition: it corresponds to what the satellite observes continuously over a given time interval while moving along its orbit.
 </p>
 
 <p>
-<strong>one Level-1 product = one SAFE directory = one self-described radar product</strong>
+So the satellite:
+</p>
+
+<ul>
+  <li>moves along its trajectory,</li>
+  <li>emits pulses continuously,</li>
+  <li>records the backscattered signal over a continuous swath.</li>
+</ul>
+
+<p>
+This continuous chunk of acquisition (in space and time) is what I call a scene.
 </p>
 
 <p>
-At the top level of that SAFE directory, the central file is:
+A <strong>product</strong> is the processed version of that scene.
+</p>
+
+<p>
+It means:
+</p>
+
+<ul>
+  <li>the signal has been focused (range + azimuth compression),</li>
+  <li>organized,</li>
+  <li>calibrated,</li>
+  <li>and packaged with all the metadata needed to interpret it.</li>
+</ul>
+
+<p>
+So:
+</p>
+
+<p><strong>
+scene = physical acquisition<br>
+product = processed + structured dataset
+</strong></p>
+
+<p>
+In practice, when I download Sentinel-1 data, I always manipulate <strong>products</strong>.
+</p>
+
+<hr>
+
+<h3>Reminder: what is a tile (and the tile trap)</h3>
+
+<p>
+In many Earth Observation datasets (for example Sentinel-2), data is distributed as <strong>tiles</strong>.
+</p>
+
+<p>
+A tile is simply:
+</p>
+
+<p><strong>
+a fixed geographic square (in latitude / longitude coordinates)
+</strong></p>
+
+<p>
+This works well for optical data because:
+</p>
+
+<ul>
+  <li>pixels are already aligned with the Earth surface,</li>
+  <li>each pixel directly corresponds to a ground location.</li>
+</ul>
+
+<p>
+So it is natural to cut the Earth into a grid and distribute data tile by tile.
+</p>
+
+<p>
+This leads to a common mistake (what I call the <strong>“tile trap”</strong>):
+</p>
+
+<p>
+trying to think that Sentinel-1 data should also be handled as geographic tiles.
+</p>
+
+<p>
+This is not correct.
+</p>
+
+<hr>
+
+<h3>Why Sentinel-1 is not stored in tiles</h3>
+
+<p>
+Sentinel-1 does not measure directly in geographic coordinates.
+</p>
+
+<p>
+It measures in radar geometry:
+</p>
+
+<ul>
+  <li><strong>range</strong> = distance to the satellite,</li>
+  <li><strong>azimuth</strong> = direction along the satellite motion.</li>
+</ul>
+
+<p>
+So the native coordinate system is:
+</p>
+
+<p><strong>(range, azimuth)</strong></p>
+
+<p>
+not:
+</p>
+
+<p><strong>(latitude, longitude)</strong></p>
+
+<p>
+The acquisition is a continuous swath following the satellite trajectory.
+</p>
+
+<p>
+If I tried to cut it into tiles:
+</p>
+
+<ul>
+  <li>I would break the acquisition geometry,</li>
+  <li>I would break phase continuity (which is essential for SAR),</li>
+  <li>I would complicate or even break advanced processing.</li>
+</ul>
+
+<p>
+So Sentinel-1 keeps a <strong>scene-based organization</strong>:
+</p>
+
+<p><strong>
+one acquisition → one product
+</strong></p>
+
+<hr>
+
+<h3>Important note on acquisition consistency</h3>
+
+<p>
+For many analyses (time series, change detection, interferometry), acquisitions must be consistent.
+</p>
+
+<p>
+In practice, this usually means:
+</p>
+
+<ul>
+  <li>same acquisition mode (IW, EW, SM, ...),</li>
+  <li>same orbit direction (ascending or descending),</li>
+  <li>often similar orbit geometry.</li>
+</ul>
+
+<p>
+Otherwise, differences in geometry can dominate the signal.
+</p>
+
+<p>
+I will not go deeper into this here, but it is something important to keep in mind.
+</p>
+
+<hr>
+
+<h3>What is a Level-1 product?</h3>
+
+<p>
+At Level-1, the signal has already been focused and organized.
+</p>
+
+<p>
+But the result is not just an image.
+</p>
+
+<p>
+It is a full dataset that contains:
+</p>
+
+<ul>
+  <li>the image data,</li>
+  <li>the acquisition geometry,</li>
+  <li>the calibration information,</li>
+  <li>and all metadata needed to interpret everything correctly.</li>
+</ul>
+
+<p>
+This dataset is stored using a standard format called:
+</p>
+
+<p><strong>SAFE (Standard Archive Format for Europe)</strong></p>
+
+<p>
+So the correct mental model is:
+</p>
+
+<p><strong>
+one Level-1 product = one SAFE directory = one self-contained radar dataset
+</strong></p>
+
+<hr>
+
+<h3>Global structure of a SAFE product</h3>
+
+<p>
+At the top level of the SAFE directory, the central file is:
 </p>
 
 <p><code>manifest.safe</code></p>
 
 <p>
-This file is an XML manifest. It is the global entry point of the product: it lists the product metadata, references the measurement files, references the annotation files, and describes the internal organization of the package. In SAFE terminology, it contains things such as the metadata section and the data object section, which point to the physical files stored inside the product.
+This file is an XML manifest. I can think of it as the entry point of the product.
 </p>
+
+<p>
+It:
+</p>
+
+<ul>
+  <li>lists all files contained in the product,</li>
+  <li>describes their role,</li>
+  <li>and links metadata to measurement data.</li>
+</ul>
+
+<p>
+So:
+</p>
+
+<p><strong>
+manifest.safe = index + structure of the product
+</strong></p>
 
 <hr>
 
-<h4>Top-level product name</h4>
+<h3>Product naming convention</h3>
 
 <p>
-The SAFE folder itself has a long standardized name.
-A typical Level-1 Sentinel-1 product name looks like:
+Each SAFE folder has a standardized name that already encodes key metadata.
 </p>
 
-<p><code>S1A_IW_SLC__1SDV_20240301T052345_20240301T052412_052233_065A1B_1234.SAFE</code></p>
+<p><code>
+S1A_IW_SLC__1SDV_20240301T052345_20240301T052412_052233_065A1B_1234.SAFE
+</code></p>
 
 <p>
 I read it block by block:
 </p>
 
 <ul>
-  <li><code>S1A</code> = the satellite unit (for example Sentinel-1A)</li>
-  <li><code>IW</code> = the acquisition mode, here Interferometric Wide swath</li>
-  <li><code>SLC</code> or <code>GRD</code> = the Level-1 product type</li>
-  <li><code>1</code> = the processing level</li>
-  <li><code>S</code> = the product class</li>
-  <li><code>DV</code>, <code>SV</code>, etc. = the polarization mode</li>
-  <li>first timestamp = sensing start time</li>
-  <li>second timestamp = sensing stop time</li>
-  <li>next numeric block = absolute orbit number</li>
-  <li>next hexadecimal block = mission data-take ID</li>
-  <li>last 4-character hexadecimal block = product unique identifier</li>
+  <li><code>S1A</code> → satellite (Sentinel-1A)</li>
+  <li><code>IW</code> → acquisition mode</li>
+  <li><code>SLC</code> or <code>GRD</code> → product type</li>
+  <li><code>1</code> → processing level</li>
+  <li><code>S</code> → product class</li>
+  <li><code>DV</code> → polarization mode</li>
+  <li>timestamps → sensing start / stop time</li>
+  <li>orbit number → absolute orbit index</li>
+  <li>data-take ID → acquisition identifier</li>
+  <li>last block → unique product identifier</li>
 </ul>
 
 <p>
-For Level-1 products, the main types are especially:
+So even before opening the product, I already know:
 </p>
 
 <ul>
-  <li><code>SLC</code> = Single Look Complex</li>
-  <li><code>GRD</code> = Ground Range Detected</li>
+  <li>how it was acquired,</li>
+  <li>when,</li>
+  <li>with which geometry and polarization.</li>
 </ul>
 
 <hr>
 
-<h4>Main folders inside the SAFE product</h4>
+<h3>Acquisition modes</h3>
 
 <p>
-Inside the SAFE folder, the product is usually organized with a few main subfolders.
-The most important ones are:
+The acquisition mode defines how the radar scans the ground:
 </p>
+
+<ul>
+  <li><strong>IW (Interferometric Wide)</strong> → most common, balanced resolution and coverage</li>
+  <li><strong>EW (Extra Wide)</strong> → larger coverage, lower resolution</li>
+  <li><strong>SM (Stripmap)</strong> → smaller swath, higher resolution</li>
+  <li><strong>WV (Wave)</strong> → specialized ocean measurements</li>
+</ul>
+
+<p>
+So:
+</p>
+
+<p><strong>
+mode = trade-off between coverage and resolution
+</strong></p>
+
+<hr>
+
+<h3>Product types</h3>
+
+<ul>
+  <li>
+    <strong>SLC (Single Look Complex)</strong>
+    <ul>
+      <li>complex signal (amplitude + phase)</li>
+      <li>preserves full information</li>
+      <li>used for advanced processing (e.g. interferometry)</li>
+    </ul>
+  </li>
+
+  <li>
+    <strong>GRD (Ground Range Detected)</strong>
+    <ul>
+      <li>intensity image (phase removed)</li>
+      <li>already projected in ground-range geometry</li>
+      <li>easier to use for most applications</li>
+    </ul>
+  </li>
+</ul>
+
+<p>
+So:
+</p>
+
+<ul>
+  <li>SLC = full signal</li>
+  <li>GRD = interpreted image</li>
+</ul>
+
+<hr>
+
+<h3>Main folders inside the SAFE product</h3>
 
 <ul>
   <li><code>measurement/</code></li>
@@ -2326,145 +2593,61 @@ I can think of them like this:
 </p>
 
 <ul>
-  <li><code>measurement/</code> = the radar image values themselves</li>
-  <li><code>annotation/</code> = the metadata that explains the measurement files</li>
-  <li><code>preview/</code> = quicklook images and display-oriented files</li>
-  <li><code>support/</code> = schemas and support information used to validate or interpret the package</li>
+  <li><code>measurement/</code> → the radar signal values</li>
+  <li><code>annotation/</code> → how to interpret the signal</li>
+  <li><code>preview/</code> → quicklook images</li>
+  <li><code>support/</code> → schemas and validation files</li>
 </ul>
 
 <hr>
 
-<h4>What is in the measurement folder</h4>
+<h3>Measurement vs annotation (key idea)</h3>
 
 <p>
-The actual radar image data is stored in <code>measurement/</code>.
-For Sentinel-1 Level-1, these measurement datasets are stored as <strong>GeoTIFF files</strong>.
+The <code>measurement/</code> folder contains the actual raster data (GeoTIFF files).
 </p>
 
 <p>
-The meaning depends on the Level-1 product type:
-</p>
-
-<ul>
-  <li><strong>SLC</strong>: the data are still <strong>complex</strong>, so they preserve amplitude and phase</li>
-  <li><strong>GRD</strong>: the data are <strong>detected</strong>, so they mainly represent intensity-type image values in ground-range geometry</li>
-</ul>
-
-<p>
-So in practice:
+The <code>annotation/</code> folder contains XML files that describe:
 </p>
 
 <ul>
-  <li>SLC is the product to use when phase matters</li>
-  <li>GRD is the product to use when I mainly want a radar image already turned into detected ground-range data</li>
-</ul>
-
-<p>
-For TOPSAR SLC products, there is typically one measurement file per swath and per polarization. GRD products are less fragmented because they are already detected and merged in a simpler image form.
-</p>
-
-<hr>
-
-<h4>What is in the annotation folder</h4>
-
-<p>
-The <code>annotation/</code> folder contains XML metadata files that describe how to interpret the image data.
-This is where the product becomes really self-explained.
-</p>
-
-<p>
-These annotation files include, among other things:
-</p>
-
-<ul>
-  <li>general product information,</li>
-  <li>image annotation,</li>
+  <li>geometry,</li>
   <li>Doppler information,</li>
-  <li>geolocation grid information,</li>
-  <li>antenna pattern information,</li>
-  <li>swath timing information,</li>
-  <li>calibration information,</li>
-  <li>noise information.</li>
+  <li>timing,</li>
+  <li>calibration,</li>
+  <li>noise.</li>
 </ul>
 
 <p>
-So the idea is:
+So:
 </p>
 
-<ul>
-  <li>the measurement file stores the raster values,</li>
-  <li>the annotation files explain the acquisition geometry, calibration, timing, and interpretation rules for those values.</li>
-</ul>
-
-<hr>
-
-<h4>Internal file names</h4>
+<p><strong>
+measurement = what is measured<br>
+annotation = how to interpret it
+</strong></p>
 
 <p>
-The SAFE folder name is the high-level product name.
-Inside the product, the individual files also follow a naming convention, usually in lower-case with hyphen-separated fields.
-</p>
-
-<p>
-So there are really two naming levels:
-</p>
-
-<ul>
-  <li>the <strong>product name</strong> of the SAFE directory</li>
-  <li>the <strong>component file names</strong> inside that directory</li>
-</ul>
-
-<p>
-This means that when I identify a Sentinel-1 Level-1 product, the main external identifier is usually the SAFE folder name itself, while the internal files are the technical components referenced by <code>manifest.safe</code>.
+Without annotation, the image alone is not sufficient to understand the data correctly.
 </p>
 
 <hr>
 
-<h4>What metadata matters most in practice</h4>
-
-<p>
-When I open a Level-1 product, the metadata I usually care about first is:
-</p>
+<h3>Short summary</h3>
 
 <ul>
-  <li>mission and satellite unit (<code>S1A</code>, etc.)</li>
-  <li>acquisition mode (<code>IW</code>, <code>EW</code>, <code>SM</code>, ...)</li>
-  <li>product type (<code>SLC</code> or <code>GRD</code>)</li>
-  <li>polarization mode</li>
-  <li>sensing start and stop times</li>
-  <li>absolute orbit number</li>
-  <li>data-take identifier</li>
-  <li>calibration metadata</li>
-  <li>geolocation grid</li>
-  <li>Doppler and timing metadata</li>
+  <li>container → one <code>.SAFE</code> folder</li>
+  <li>entry point → <code>manifest.safe</code></li>
+  <li>image data → GeoTIFF files in <code>measurement/</code></li>
+  <li>metadata → XML files in <code>annotation/</code></li>
+  <li>preview → quicklook images</li>
+  <li>main identifier → SAFE product name</li>
 </ul>
 
 <p>
-So the product name already tells me a lot before I even open the annotation files, and then the XML metadata refines everything needed for actual processing.
+So a Level-1 product is not just an image, but a complete radar dataset that contains both the signal and everything needed to interpret it.
 </p>
-
-<hr>
-
-<h4>Short summary</h4>
-
-<p>
-So at the end of Level-1, the data is stored like this:
-</p>
-
-<ul>
-  <li><strong>container</strong>: one <code>.SAFE</code> folder</li>
-  <li><strong>global manifest</strong>: <code>manifest.safe</code></li>
-  <li><strong>image data</strong>: GeoTIFF files in <code>measurement/</code></li>
-  <li><strong>metadata</strong>: XML files in <code>annotation/</code></li>
-  <li><strong>preview</strong>: quicklook files in <code>preview/</code></li>
-  <li><strong>support</strong>: schema/support files in <code>support/</code></li>
-  <li><strong>main identifier</strong>: the SAFE product name itself</li>
-</ul>
-
-<p>
-So the final Level-1 result is not just “an image”, but really a structured radar product with both the measurements and everything needed to interpret them correctly.
-</p>
-
 <h2>Further Reading</h2>
 
 <ul>

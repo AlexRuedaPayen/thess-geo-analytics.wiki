@@ -1,4 +1,103 @@
-<h1>SENTINEL 1</h1>
+<h1>An explanation on Sentinel 1</h1>
+
+<h2>Plan</h2>
+
+<ul>
+  <li>
+    <strong>Introduction</strong>
+    <ul>
+      <li>The satellite</li>
+      <li>The antenna</li>
+      <li>Aperture and beam formation</li>
+      <li>Trajectory, swath, footprint, bursts, pulses, chirps</li>
+      <li>Antenna inclination and side-looking geometry</li>
+      <li>Signal analysis: iso-range, iso-Doppler, synthetic aperture</li>
+      <li>Data acquisition and complex signal representation</li>
+    </ul>
+  </li>
+
+  <li>
+    <strong>Level 1: from burst packets to image</strong>
+    <ul>
+      <li>Raw telemetry and 2D signal organization</li>
+      <li>Range compression</li>
+      <li>Azimuth compression</li>
+      <li>Synthetic aperture and its link with azimuth compression</li>
+      <li>Resolution: range and azimuth</li>
+      <li>Detection: conversion to intensity</li>
+      <li>Geometric projection and terrain correction</li>
+      <li>How the Level-1 product is stored (SAFE, measurement, annotation, metadata)</li>
+    </ul>
+  </li>
+
+  <li>
+    <strong>Measurement errors and distortions</strong>
+    <ul>
+      <li>Speckle</li>
+      <li>Geometric distortions: foreshortening, layover, shadow</li>
+      <li>Radiometric distortions</li>
+      <li>Resolution versus pixel size</li>
+      <li>Interpolation errors</li>
+      <li>Coherence loss</li>
+      <li>Aliasing</li>
+      <li>Thermal noise</li>
+    </ul>
+  </li>
+
+  <li>
+    <strong>Level 1 calibration and normalization</strong>
+    <ul>
+      <li>Calibration constant</li>
+      <li>Sigma naught (σ<sup>0</sup>)</li>
+      <li>Gamma naught (γ<sup>0</sup>)</li>
+    </ul>
+  </li>
+
+  <li>
+    <strong>Level 2: interpretation of the backscatter</strong>
+    <ul>
+      <li>Backscatter physics</li>
+      <li>Roughness</li>
+      <li>Moisture</li>
+      <li>Structure: surface, volume, double-bounce scattering</li>
+      <li>Polarization: VV and VH</li>
+      <li>Typical signatures: water, crops, forest, urban</li>
+    </ul>
+  </li>
+
+  <li>
+    <strong>Feature engineering and temporal analysis</strong>
+    <ul>
+      <li>Raw channels: VV and VH</li>
+      <li>Ratios: VV/VH</li>
+      <li>Log transform in dB</li>
+      <li>Temporal mean, delta, and variance</li>
+      <li>Time series and temporal signatures</li>
+      <li>Coherence as a stability indicator</li>
+    </ul>
+  </li>
+
+  <li>
+    <strong>Masking and auxiliary data</strong>
+    <ul>
+      <li>Shadow mask</li>
+      <li>Layover mask</li>
+      <li>Noise-floor mask</li>
+      <li>Coherence or quality mask</li>
+      <li>Incidence-angle mask</li>
+      <li>DEM sources: SRTM, Copernicus DEM, ASTER GDEM</li>
+    </ul>
+  </li>
+
+  <li>
+    <strong>Conclusion</strong>
+    <ul>
+      <li>From radar signal to interpretable Earth observation data</li>
+      <li>Main limitations and precautions</li>
+      <li>Possible extensions: InSAR, change detection, classification</li>
+    </ul>
+  </li>
+</ul>
 
 <h2>Introduction</h2>
 

@@ -1257,7 +1257,7 @@ It mainly affects low-intensity areas by raising the noise floor. In many SAR co
 
 <hr>
 
-<h2>Calibration and normalization</h2>
+<h2>Level 1 : Calibration and normalization for product</h2>
 
 <p>
 The measured intensity is affected by instrument and system constants:
@@ -1321,7 +1321,7 @@ So \( \gamma^0 \) is useful when I want to reduce terrain-induced brightness bia
 
 <hr>
 
-<h2>Backscatter physics</h2>
+<h2>Level 2 : Backscatter physics</h2>
 
 <p>
 Once the image is calibrated, I can interpret the backscatter as depending mainly on three drivers:

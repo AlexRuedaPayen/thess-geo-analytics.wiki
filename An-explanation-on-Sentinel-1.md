@@ -1,6 +1,6 @@
 <h1>SENTINEL 1</h1>
 
-<h2>INTRODUCTION</h2>
+<h2>Introduction</h2>
 
 <h3>The Satellite</h3>
 
@@ -519,7 +519,7 @@ Here:
 
 <hr>
 
-<h2>DATA ACQUISITION</h2>
+<h2>Level 0 : Signal Acqusition </h2>
 
 <p>
 After each pulse listening phase, data is sampled, packetized, buffered, and transmitted to Earth.

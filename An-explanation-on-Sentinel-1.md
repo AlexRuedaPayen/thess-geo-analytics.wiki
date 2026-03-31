@@ -104,7 +104,7 @@
 <h3>The Satellite</h3>
 
 <p>
-Sentinel-1 is a satellite that acquires information by emitting radar waves and measuring how they come back after interacting with the Earth's surface.
+Sentinel-1 is a <strong>Synthetic Aperture Radar (SAR)</strong> satellite, meaning it actively emits microwave signals and measures the backscattered return.
 </p>
 
 <p>

@@ -75,10 +75,12 @@ Here:
 </p>
 
 <ul>
-  <li>\( \mathbf{E} \) is the electric field,</li>
-  <li>\( \mathbf{B} \) is the magnetic field,</li>
-  <li>\( \mu_0 \) is the vacuum permeability,</li>
-  <li>\( \epsilon_0 \) is the vacuum permittivity.</li>
+  <li><strong>E</strong> = electric field vector,</li>
+  <li><strong>B</strong> = magnetic field vector,</li>
+  <li><strong>∇ ×</strong> = curl operator,</li>
+  <li><strong>t</strong> = time,</li>
+  <li><strong>μ<sub>0</sub></strong> = vacuum permeability,</li>
+  <li><strong>ε<sub>0</sub></strong> = vacuum permittivity.</li>
 </ul>
 
 <p>
@@ -90,12 +92,29 @@ If I take the curl of the first equation and substitute the second one, I get a 
 $$</p>
 
 <p>
-and similarly for \( \mathbf{B} \). This is the usual wave equation, so the propagation speed is:
+Here:
+</p>
+
+<ul>
+  <li><strong>∇²</strong> = Laplacian operator,</li>
+  <li><strong>∂²E / ∂t²</strong> = second derivative with respect to time.</li>
+</ul>
+
+<p>
+and similarly for <strong>B</strong>. This is the usual wave equation, so the propagation speed is:
 </p>
 
 <p>$$
 c = \frac{1}{\sqrt{\mu_0 \epsilon_0}}
 $$</p>
+
+<p>
+Here:
+</p>
+
+<ul>
+  <li><strong>c</strong> = propagation speed of the electromagnetic wave in vacuum.</li>
+</ul>
 
 <p>
 The emitted wave reaches the ground, interacts with surfaces, and part of it comes back. That returned part is the <strong>backscatter</strong>.
@@ -128,7 +147,7 @@ The idea of the antenna aperture is that I do not want the energy to spread in a
 </p>
 
 <p>
-I picture the antenna as a rod of finite length \(L\). Every point along that rod emits a wave, and all these waves superimpose.
+I picture the antenna as a rod of finite length <strong>L</strong>. Every point along that rod emits a wave, and all these waves superimpose.
 </p>
 
 <ul>
@@ -137,7 +156,7 @@ I picture the antenna as a rod of finite length \(L\). Every point along that ro
 </ul>
 
 <p>
-If I look at a far-field point seen under angle \( \theta \), the phase contributed by a point located at coordinate \(x\) along the antenna is shifted by:
+If I look at a far-field point seen under angle <strong>θ</strong>, the phase contributed by a point located at coordinate <strong>x</strong> along the antenna is shifted by:
 </p>
 
 <p>$$
@@ -153,8 +172,15 @@ k = \frac{2\pi}{\lambda}
 $$</p>
 
 <p>
-is the wave number and \( \lambda \) is the wavelength.
+Here:
 </p>
+
+<ul>
+  <li><strong>k</strong> = wave number,</li>
+  <li><strong>x</strong> = coordinate along the antenna,</li>
+  <li><strong>θ</strong> = observation angle relative to the antenna boresight,</li>
+  <li><strong>λ</strong> = wavelength.</li>
+</ul>
 
 <p>
 So the total field is proportional to:
@@ -163,6 +189,16 @@ So the total field is proportional to:
 <p>$$
 E(\theta) \propto \int_{-L/2}^{L/2} e^{i k x \sin\theta}\,dx
 $$</p>
+
+<p>
+Here:
+</p>
+
+<ul>
+  <li><strong>E(θ)</strong> = far-field complex electric field in direction θ,</li>
+  <li><strong>L</strong> = antenna length,</li>
+  <li><strong>i</strong> = imaginary unit, with i² = -1.</li>
+</ul>
 
 <p>
 This integral can be computed explicitly:
@@ -201,12 +237,29 @@ with
 $$</p>
 
 <p>
+Here:
+</p>
+
+<ul>
+  <li><strong>u</strong> = dimensionless variable used inside the sinc function.</li>
+</ul>
+
+<p>
 The intensity is proportional to the squared magnitude of the field:
 </p>
 
 <p>$$
 I(\theta) \propto |E(\theta)|^2 \propto \mathrm{sinc}^2\!\left(\frac{kL}{2}\sin\theta\right)
 $$</p>
+
+<p>
+Here:
+</p>
+
+<ul>
+  <li><strong>I(θ)</strong> = radiated intensity in direction θ,</li>
+  <li><strong>|E(θ)|²</strong> = squared modulus of the complex field.</li>
+</ul>
 
 <p>
 The first zero of the sinc occurs when:
@@ -233,12 +286,20 @@ For small angles, \( \sin\theta \approx \theta \), so the beam width behaves lik
 $$</p>
 
 <p>
+Here:
+</p>
+
+<ul>
+  <li><strong>Δθ</strong> = angular width of the main lobe.</li>
+</ul>
+
+<p>
 So the main idea is simple:
 </p>
 
 <ul>
-  <li>bigger antenna \(L\),</li>
-  <li>smaller angular spread \( \Delta\theta \),</li>
+  <li>bigger antenna <strong>L</strong>,</li>
+  <li>smaller angular spread <strong>Δθ</strong>,</li>
   <li>better spatial resolution.</li>
 </ul>
 
@@ -288,8 +349,10 @@ Here:
 </p>
 
 <ul>
-  <li>\(f_0\) is the starting frequency,</li>
-  <li>\(k\) is the chirp rate in Hz/s.</li>
+  <li><strong>f(t)</strong> = instantaneous frequency at time t,</li>
+  <li><strong>f<sub>0</sub></strong> = starting frequency,</li>
+  <li><strong>k</strong> = chirp rate in Hz/s,</li>
+  <li><strong>t</strong> = time within the pulse.</li>
 </ul>
 
 <p>
@@ -305,12 +368,29 @@ $$</p>
 $$</p>
 
 <p>
+Here:
+</p>
+
+<ul>
+  <li><strong>φ(t)</strong> = phase of the chirp,</li>
+  <li><strong>τ</strong> = integration variable in time.</li>
+</ul>
+
+<p>
 So a simple complex form of the transmitted chirp is:
 </p>
 
 <p>$$
 s_{\text{tx}}(t)=e^{i2\pi\left(f_0 t+\frac{k}{2}t^2\right)}
 $$</p>
+
+<p>
+Here:
+</p>
+
+<ul>
+  <li><strong>s<sub>tx</sub>(t)</strong> = transmitted complex signal.</li>
+</ul>
 
 <p>
 This is important because delay in time can then be estimated very precisely by matched filtering.
@@ -330,7 +410,7 @@ To reconstruct a full swath, bursts are stitched together. In practice:
 <h3>Antenna Inclination</h3>
 
 <p>
-The antenna is not pointed straight down. It is tilted sideways, roughly in the range \(20^\circ\) to \(45^\circ\) from nadir.
+The antenna is not pointed straight down. It is tilted sideways, roughly in the range 20° to 45° from nadir.
 </p>
 
 <p>
@@ -358,13 +438,15 @@ where:
 </p>
 
 <ul>
-  <li>\(A_i\) is the amplitude contributed by scatterer \(i\),</li>
-  <li>\(f_{D,i}\) is its Doppler frequency,</li>
-  <li>\(\phi_i\) is its phase.</li>
+  <li><strong>s(t)</strong> = received complex signal,</li>
+  <li><strong>A<sub>i</sub></strong> = amplitude contributed by scatterer i,</li>
+  <li><strong>f<sub>D,i</sub></strong> = Doppler frequency of scatterer i,</li>
+  <li><strong>φ<sub>i</sub></strong> = phase of scatterer i,</li>
+  <li><strong>t</strong> = time.</li>
 </ul>
 
 <p>
-The first localization cue is the time delay. If a return takes time \( \Delta t \) to come back, the corresponding distance is:
+The first localization cue is the time delay. If a return takes time <strong>Δt</strong> to come back, the corresponding distance is:
 </p>
 
 <p>$$
@@ -372,7 +454,17 @@ R=\frac{c\Delta t}{2}
 $$</p>
 
 <p>
-The factor \(2\) is there because the wave travels from the satellite to the ground and then back.
+Here:
+</p>
+
+<ul>
+  <li><strong>R</strong> = slant range distance,</li>
+  <li><strong>c</strong> = speed of light,</li>
+  <li><strong>Δt</strong> = round-trip travel time.</li>
+</ul>
+
+<p>
+The factor 2 is there because the wave travels from the satellite to the ground and then back.
 </p>
 
 <p>
@@ -380,12 +472,23 @@ So fixed delay means fixed distance: that defines an <strong>iso-range curve</st
 </p>
 
 <p>
-The second cue is Doppler. If the satellite moves at speed \(v\), the relative motion shifts the frequency. A simplified expression is:
+The second cue is Doppler. If the satellite moves at speed <strong>v</strong>, the relative motion shifts the frequency. A simplified expression is:
 </p>
 
 <p>$$
 f_D=\frac{2v}{\lambda}\sin\theta
 $$</p>
+
+<p>
+Here:
+</p>
+
+<ul>
+  <li><strong>f<sub>D</sub></strong> = Doppler frequency,</li>
+  <li><strong>v</strong> = relative velocity along the observation geometry,</li>
+  <li><strong>λ</strong> = wavelength,</li>
+  <li><strong>θ</strong> = observation angle.</li>
+</ul>
 
 <p>
 So different azimuth positions correspond to different Doppler signatures. That defines <strong>iso-Doppler curves</strong>.
@@ -395,7 +498,7 @@ So different azimuth positions correspond to different Doppler signatures. That 
 Conceptually, the position of a scatterer is recovered by combining both constraints:
 </p>
 
-<p><strong>iso-range \( \cap \) iso-Doppler = location</strong></p>
+<p><strong>iso-range ∩ iso-Doppler = location</strong></p>
 
 <p>
 There is also the synthetic aperture idea: by observing the same point over several pulses, the satellite behaves as if it had a much longer effective antenna.
@@ -406,8 +509,13 @@ L_{\text{synthetic}} \approx vT
 $$</p>
 
 <p>
-where \(T\) is the time during which the point remains observed coherently.
+Here:
 </p>
+
+<ul>
+  <li><strong>L<sub>synthetic</sub></strong> = synthetic aperture length,</li>
+  <li><strong>T</strong> = coherent observation time.</li>
+</ul>
 
 <hr>
 
@@ -457,9 +565,10 @@ Here:
 </p>
 
 <ul>
-  <li>\(I(t)\) is the in-phase component,</li>
-  <li>\(Q(t)\) is the quadrature component,</li>
-  <li>\(i\) is the imaginary unit with \(i^2=-1\).</li>
+  <li><strong>s(t)</strong> = complex received signal,</li>
+  <li><strong>I(t)</strong> = in-phase component,</li>
+  <li><strong>Q(t)</strong> = quadrature component,</li>
+  <li><strong>i</strong> = imaginary unit, with i² = -1.</li>
 </ul>
 
 <p>
@@ -495,8 +604,8 @@ s[n,m]
 $$</p>
 
 <ul>
-  <li>\(n\) = pulse index, also called <strong>slow time</strong>, along azimuth,</li>
-  <li>\(m\) = sample index inside one received echo, also called <strong>fast time</strong>, related to range.</li>
+  <li><strong>n</strong> = pulse index, also called <strong>slow time</strong>, along azimuth,</li>
+  <li><strong>m</strong> = sample index inside one received echo, also called <strong>fast time</strong>, related to range.</li>
 </ul>
 
 <p>
@@ -512,7 +621,7 @@ The first task is to separate signals by distance. I think of this as organizing
 </p>
 
 <p>
-For a given satellite position \(S(t)\), an iso-range set is:
+For a given satellite position <strong>S(t)</strong>, an iso-range set is:
 </p>
 
 <p>$$
@@ -524,13 +633,14 @@ where:
 </p>
 
 <ul>
-  <li>\(P\) is a point on Earth,</li>
-  <li>\(S(t)\) is the satellite position at time \(t\),</li>
-  <li>\(R\) is the distance from the satellite to that point.</li>
+  <li><strong>P</strong> = point on Earth,</li>
+  <li><strong>S(t)</strong> = satellite position at time t,</li>
+  <li><strong>R</strong> = distance from the satellite to that point,</li>
+  <li><strong>||\cdot||</strong> = Euclidean norm.</li>
 </ul>
 
 <p>
-Each target at distance \(R_i\) creates a delayed return with delay:
+Each target at distance <strong>R<sub>i</sub></strong> creates a delayed return with delay:
 </p>
 
 <p>$$
@@ -538,12 +648,29 @@ Each target at distance \(R_i\) creates a delayed return with delay:
 $$</p>
 
 <p>
-So if the transmitted chirp is \(s_{\text{tx}}(t)\), a simple received model is:
+Here:
+</p>
+
+<ul>
+  <li><strong>τ<sub>i</sub></strong> = round-trip delay of target i,</li>
+  <li><strong>R<sub>i</sub></strong> = distance to target i.</li>
+</ul>
+
+<p>
+So if the transmitted chirp is <strong>s<sub>tx</sub>(t)</strong>, a simple received model is:
 </p>
 
 <p>$$
 s_r(t)=\sum_i A_i\, s_{\text{tx}}(t-\tau_i)
 $$</p>
+
+<p>
+Here:
+</p>
+
+<ul>
+  <li><strong>s<sub>r</sub>(t)</strong> = received signal before range compression.</li>
+</ul>
 
 <p>
 Range compression is then done by correlation with a reference chirp. Mathematically:
@@ -552,6 +679,16 @@ Range compression is then done by correlation with a reference chirp. Mathematic
 <p>$$
 s_{\text{rc}}(t)=\int s_r(\tau)\,\overline{s_{\text{tx}}(\tau-t)}\,d\tau
 $$</p>
+
+<p>
+Here:
+</p>
+
+<ul>
+  <li><strong>s<sub>rc</sub>(t)</strong> = range-compressed signal,</li>
+  <li><strong>τ</strong> = integration variable,</li>
+  <li><strong>\overline{s<sub>tx</sub>(\tau-t)}</strong> = complex conjugate of the reference chirp shifted by t.</li>
+</ul>
 
 <p>
 I am writing the <strong>complex conjugate</strong> with a bar above the function:
@@ -566,7 +703,7 @@ That bar means:
 </p>
 
 <ul>
-  <li>if \(z=a+ib\), then \( \overline{z}=a-ib \),</li>
+  <li>if <strong>z = a + ib</strong>, then <strong>\(\overline{z} = a - ib\)</strong>,</li>
   <li>so the sign of the imaginary part is reversed.</li>
 </ul>
 
@@ -583,7 +720,7 @@ e^{i\phi}\,\overline{e^{i\psi}} = e^{i\phi}e^{-i\psi} = e^{i(\phi-\psi)}
 $$</p>
 
 <p>
-So the correlation depends on the <strong>phase difference</strong>. When \( \phi=\psi \), I get:
+So the correlation depends on the <strong>phase difference</strong>. When <strong>φ = ψ</strong>, I get:
 </p>
 
 <p>$$
@@ -599,8 +736,8 @@ That is why the matched filter peaks at the right delay:
 </p>
 
 <ul>
-  <li>if \( t=\tau_i=\frac{2R_i}{c} \), phases align and the integral adds coherently,</li>
-  <li>if \( t\neq \tau_i \), phases oscillate and the integral mostly cancels.</li>
+  <li>if <strong>t = τ<sub>i</sub> = 2R<sub>i</sub>/c</strong>, phases align and the integral adds coherently,</li>
+  <li>if <strong>t ≠ τ<sub>i</sub></strong>, phases oscillate and the integral mostly cancels.</li>
 </ul>
 
 <p>
@@ -620,7 +757,7 @@ After range compression:
 </p>
 
 <ul>
-  <li>each fast-time index \(m\) corresponds to a <strong>range bin</strong>,</li>
+  <li>each fast-time index <strong>m</strong> corresponds to a <strong>range bin</strong>,</li>
   <li>the signal is focused by distance,</li>
   <li>but it is still complex, because phase is still needed for azimuth focusing.</li>
 </ul>
@@ -630,7 +767,7 @@ After range compression:
 <h3>Azimuth compression</h3>
 
 <p>
-Now I keep a fixed range bin \(m\) and I look at the sequence:
+Now I keep a fixed range bin <strong>m</strong> and I look at the sequence:
 </p>
 
 <p>$$
@@ -654,12 +791,21 @@ f_D=\frac{2v}{\lambda}\sin\theta
 $$</p>
 
 <p>
-If I now sample pulse after pulse with repetition interval \(T_{\text{PRF}}\), a single target contributes approximately:
+If I now sample pulse after pulse with repetition interval <strong>T<sub>PRF</sub></strong>, a single target contributes approximately:
 </p>
 
 <p>$$
 s[n,m]\approx A\,e^{i2\pi f_D n T_{\text{PRF}}}
 $$</p>
+
+<p>
+Here:
+</p>
+
+<ul>
+  <li><strong>T<sub>PRF</sub></strong> = time between pulses, often equal to 1/PRF,</li>
+  <li><strong>PRF</strong> = pulse repetition frequency.</li>
+</ul>
 
 <p>
 If several targets contribute to the same range bin, then:
@@ -670,7 +816,7 @@ s[n,m]=\sum_i A_i e^{i2\pi f_{D,i} n T_{\text{PRF}}}
 $$</p>
 
 <p>
-So for fixed \(m\), I have a sum of complex exponentials. That is exactly the kind of object Fourier analysis is built for.
+So for fixed <strong>m</strong>, I have a sum of complex exponentials. That is exactly the kind of object Fourier analysis is built for.
 </p>
 
 <p>
@@ -694,7 +840,16 @@ S(f,m)=\sum_n s[n,m]\,e^{-i2\pi f n T_{\text{PRF}}}
 $$</p>
 
 <p>
-Again, the minus sign in the exponential is the usual Fourier-analysis choice that tests how much of frequency \(f\) is present.
+Here:
+</p>
+
+<ul>
+  <li><strong>S(f,m)</strong> = azimuth spectrum at range bin m,</li>
+  <li><strong>f</strong> = Doppler frequency variable.</li>
+</ul>
+
+<p>
+Again, the minus sign in the exponential is the usual Fourier-analysis choice that tests how much of frequency <strong>f</strong> is present.
 </p>
 
 <p>
@@ -706,7 +861,7 @@ So:
   <li>combining range and Doppler localizes the target.</li>
 </ul>
 
-<p><strong>iso-range \( \cap \) iso-Doppler = one focused image location</strong></p>
+<p><strong>iso-range ∩ iso-Doppler = one focused image location</strong></p>
 
 <hr>
 
@@ -721,7 +876,7 @@ L_{\text{synthetic}} \approx vT
 $$</p>
 
 <p>
-Now let \(P\) be a ground point and \(S(n)\) the satellite position at pulse index \(n\). The distance is:
+Now let <strong>P</strong> be a ground point and <strong>S(n)</strong> the satellite position at pulse index <strong>n</strong>. The distance is:
 </p>
 
 <p>$$
@@ -735,6 +890,17 @@ Locally, around the closest approach, I can approximate this distance by a Taylo
 <p>$$
 R(n)\approx R_0 + a n + b n^2
 $$</p>
+
+<p>
+Here:
+</p>
+
+<ul>
+  <li><strong>R(n)</strong> = slant range as a function of pulse index,</li>
+  <li><strong>R<sub>0</sub></strong> = reference range,</li>
+  <li><strong>a</strong> = linear coefficient,</li>
+  <li><strong>b</strong> = quadratic coefficient.</li>
+</ul>
 
 <p>
 Often, near the point of closest approach, the linear term is small and the quadratic curvature matters a lot. The corresponding phase is:
@@ -761,8 +927,12 @@ e^{i\phi(n)} \approx e^{i\frac{4\pi}{\lambda}R_0}\,e^{i2\pi f_D n}\,e^{i\beta n^
 $$</p>
 
 <p>
-for suitable constants \(f_D\) and \(\beta\).
+Here:
 </p>
+
+<ul>
+  <li><strong>β</strong> = quadratic phase coefficient.</li>
+</ul>
 
 <p>
 So azimuth compression can be seen in two equivalent ways:
@@ -782,12 +952,21 @@ That is why synthetic aperture and azimuth compression are really the same mecha
 <h3>Resolution</h3>
 
 <p>
-The range resolution is controlled by the chirp bandwidth \(B\):
+The range resolution is controlled by the chirp bandwidth <strong>B</strong>:
 </p>
 
 <p>$$
 \delta_{\text{range}} \approx \frac{c}{2B}
 $$</p>
+
+<p>
+Here:
+</p>
+
+<ul>
+  <li><strong>δ<sub>range</sub></strong> = range resolution,</li>
+  <li><strong>B</strong> = signal bandwidth.</li>
+</ul>
 
 <p>
 This is a nice result because it says that range resolution does not come from the carrier wavelength directly, but from how much frequency span the chirp covers.
@@ -800,6 +979,14 @@ The azimuth resolution can be expressed as:
 <p>$$
 \delta_{\text{azimuth}} \approx \frac{\lambda R}{2L_{\text{synthetic}}}
 $$</p>
+
+<p>
+Here:
+</p>
+
+<ul>
+  <li><strong>δ<sub>azimuth</sub></strong> = azimuth resolution.</li>
+</ul>
 
 <p>
 So:
@@ -867,13 +1054,13 @@ To project it onto Earth coordinates, I use:
 </ul>
 
 <p>
-The point \(P\) on the ground is obtained by solving simultaneously:
+The point <strong>P</strong> on the ground is obtained by solving simultaneously:
 </p>
 
 <ul>
   <li>a range equation,</li>
   <li>a Doppler equation,</li>
-  <li>a terrain constraint \(P \in \text{DEM}\).</li>
+  <li>a terrain constraint <strong>P ∈ DEM</strong>.</li>
 </ul>
 
 <p>
@@ -885,7 +1072,7 @@ So I map:
 </p>
 
 <p>
-(range, azimuth) \( \rightarrow \) (latitude, longitude, elevation)
+(range, azimuth) → (latitude, longitude, elevation)
 </p>
 
 <p>
@@ -914,7 +1101,7 @@ So the return is not one clean echo from one point. It is a coherent sum of many
 </p>
 
 <p>
-For one scatterer at distance \(R\), the round-trip phase is:
+For one scatterer at distance <strong>R</strong>, the round-trip phase is:
 </p>
 
 <p>$$
@@ -922,7 +1109,7 @@ For one scatterer at distance \(R\), the round-trip phase is:
 $$</p>
 
 <p>
-If I take \( \lambda \approx 5.6\,\text{cm} = 0.056\,\text{m} \), then:
+If I take λ ≈ 5.6 cm = 0.056 m, then:
 </p>
 
 <p>$$
@@ -930,7 +1117,7 @@ If I take \( \lambda \approx 5.6\,\text{cm} = 0.056\,\text{m} \), then:
 $$</p>
 
 <p>
-So even a height variation of \(1\) mm gives:
+So even a height variation of 1 mm gives:
 </p>
 
 <p>$$
@@ -950,7 +1137,7 @@ s=\sum_i a_i e^{i\phi_i}
 $$</p>
 
 <p>
-and if the phases \( \phi_i \) are sufficiently spread and unpredictable, a standard approximation is:
+and if the phases <strong>φ<sub>i</sub></strong> are sufficiently spread and unpredictable, a standard approximation is:
 </p>
 
 <p>$$
@@ -958,11 +1145,17 @@ and if the phases \( \phi_i \) are sufficiently spread and unpredictable, a stan
 $$</p>
 
 <p>
-independently from one scatterer to another.
+Here:
 </p>
 
+<ul>
+  <li><strong>a<sub>i</sub></strong> = amplitude of scatterer i,</li>
+  <li><strong>φ<sub>i</sub></strong> = phase of scatterer i,</li>
+  <li><strong>\(\mathcal{U}(0,2\pi)\)</strong> = uniform distribution on [0, 2π].</li>
+</ul>
+
 <p>
-Then, because \(s\) is the sum of many small complex contributions, the central limit theorem gives an approximate complex Gaussian model:
+Then, because <strong>s</strong> is the sum of many small complex contributions, the central limit theorem gives an approximate complex Gaussian model:
 </p>
 
 <p>$$
@@ -974,9 +1167,9 @@ That notation means:
 </p>
 
 <ul>
-  <li>\( \mathcal{C N} \) = complex normal distribution,</li>
-  <li>mean \(0\),</li>
-  <li>variance parameter \( \sigma^2 \).</li>
+  <li><strong>\(\mathcal{CN}\)</strong> = complex normal distribution,</li>
+  <li>mean 0,</li>
+  <li>variance parameter <strong>σ²</strong>.</li>
 </ul>
 
 <p>
@@ -1010,6 +1203,15 @@ with
 <p>$$
 \varepsilon \sim \mathrm{Exp}(1)
 $$</p>
+
+<p>
+Here:
+</p>
+
+<ul>
+  <li><strong>Exp(1)</strong> = exponential distribution of mean 1,</li>
+  <li><strong>ε</strong> = multiplicative random factor.</li>
+</ul>
 
 <p>
 That is the key reason why speckle is called <strong>multiplicative noise</strong>: the observed intensity is the true average backscatter level multiplied by a random factor.
@@ -1121,13 +1323,14 @@ where:
 </p>
 
 <ul>
-  <li>\(I\) is measured intensity,</li>
-  <li>\(R^2\) corrects for geometric spreading,</li>
-  <li>\(\cos\theta\) corrects for projection over the illuminated ground area.</li>
+  <li><strong>σ<sup>0</sup></strong> = normalized radar cross section (sigma naught),</li>
+  <li><strong>I</strong> = measured intensity,</li>
+  <li><strong>R²</strong> = correction for geometric spreading,</li>
+  <li><strong>θ</strong> = incidence angle.</li>
 </ul>
 
 <p>
-So \( \sigma^0 \) is meant to represent an intrinsic backscatter measure, less dependent on acquisition geometry.
+So σ<sup>0</sup> is meant to represent an intrinsic backscatter measure, less dependent on acquisition geometry.
 </p>
 
 <hr>
@@ -1170,7 +1373,7 @@ that assumption becomes weaker, so those values are less trustworthy.
 <h3>Coherence loss</h3>
 
 <p>
-If I compare two complex SAR observations \(s_1\) and \(s_2\), a standard coherence measure is:
+If I compare two complex SAR observations <strong>s<sub>1</sub></strong> and <strong>s<sub>2</sub></strong>, a standard coherence measure is:
 </p>
 
 <p>$$
@@ -1179,7 +1382,7 @@ If I compare two complex SAR observations \(s_1\) and \(s_2\), a standard cohere
 $$</p>
 
 <p>
-Again, the bar above \(s_2\),
+Again, the bar above <strong>s<sub>2</sub></strong>,
 </p>
 
 <p>$$
@@ -1189,6 +1392,16 @@ $$</p>
 <p>
 means the complex conjugate.
 </p>
+
+<p>
+Here:
+</p>
+
+<ul>
+  <li><strong>γ</strong> = coherence,</li>
+  <li><strong>\(\mathbb{E}[\cdot]\)</strong> = expectation operator,</li>
+  <li><strong>\(\overline{s_2}\)</strong> = complex conjugate of s<sub>2</sub>.</li>
+</ul>
 
 <p>
 This quantity is useful because:
@@ -1204,8 +1417,8 @@ So:
 </p>
 
 <ul>
-  <li>\( \gamma = 1 \) means perfect coherence,</li>
-  <li>\( \gamma = 0 \) means complete decorrelation.</li>
+  <li>γ = 1 means perfect coherence,</li>
+  <li>γ = 0 means complete decorrelation.</li>
 </ul>
 
 <p>
@@ -1252,6 +1465,16 @@ s = s_{\text{signal}} + s_{\text{noise}}
 $$</p>
 
 <p>
+Here:
+</p>
+
+<ul>
+  <li><strong>s</strong> = observed signal,</li>
+  <li><strong>s<sub>signal</sub></strong> = useful radar return,</li>
+  <li><strong>s<sub>noise</sub></strong> = thermal noise contribution.</li>
+</ul>
+
+<p>
 It mainly affects low-intensity areas by raising the noise floor. In many SAR contexts, it is less visually dominant than speckle, but it still matters.
 </p>
 
@@ -1280,13 +1503,19 @@ I_{\text{measured}} = C\, I_{\text{true}}
 $$</p>
 
 <p>
-where \(C\) is a calibration constant that groups those effects.
+where:
 </p>
 
-<h3>Sigma naught (\( \sigma^0 \))</h3>
+<ul>
+  <li><strong>I<sub>measured</sub></strong> = measured intensity,</li>
+  <li><strong>I<sub>true</sub></strong> = ideal calibrated intensity before system scaling,</li>
+  <li><strong>C</strong> = calibration constant gathering instrument effects.</li>
+</ul>
+
+<h3>Sigma naught (σ<sup>0</sup>)</h3>
 
 <p>
-The goal of \( \sigma^0 \) is to transform measured intensity into a surface quantity that is more comparable from one place to another.
+The goal of σ<sup>0</sup> is to transform measured intensity into a surface quantity that is more comparable from one place to another.
 </p>
 
 <p>
@@ -1298,13 +1527,24 @@ The basic correction is:
 $$</p>
 
 <p>
-So I can think of \( \sigma^0 \) as a geometry-normalized backscatter.
+Here:
 </p>
 
-<h3>Gamma naught (\( \gamma^0 \))</h3>
+<ul>
+  <li><strong>σ<sup>0</sup></strong> = sigma naught, normalized backscatter,</li>
+  <li><strong>I</strong> = measured intensity,</li>
+  <li><strong>R</strong> = distance from satellite to target,</li>
+  <li><strong>θ</strong> = incidence angle.</li>
+</ul>
 
 <p>
-The quantity \( \sigma^0 \) still assumes a flat reference surface. If the local terrain is sloped, a better normalization uses the local incidence angle:
+So I can think of σ<sup>0</sup> as a geometry-normalized backscatter.
+</p>
+
+<h3>Gamma naught (γ<sup>0</sup>)</h3>
+
+<p>
+The quantity σ<sup>0</sup> still assumes a flat reference surface. If the local terrain is sloped, a better normalization uses the local incidence angle:
 </p>
 
 <p>$$
@@ -1312,11 +1552,16 @@ The quantity \( \sigma^0 \) still assumes a flat reference surface. If the local
 $$</p>
 
 <p>
-where \( \theta_{\text{local}} \) is derived from the DEM.
+where:
 </p>
 
+<ul>
+  <li><strong>γ<sup>0</sup></strong> = gamma naught, terrain-adjusted backscatter,</li>
+  <li><strong>θ<sub>local</sub></strong> = local incidence angle derived from the DEM.</li>
+</ul>
+
 <p>
-So \( \gamma^0 \) is useful when I want to reduce terrain-induced brightness bias.
+So γ<sup>0</sup> is useful when I want to reduce terrain-induced brightness bias.
 </p>
 
 <hr>
@@ -1331,15 +1576,24 @@ Once the image is calibrated, I can interpret the backscatter as depending mainl
 \gamma^0 = f(\text{roughness}, \text{moisture}, \text{structure})
 $$</p>
 
-<h3>Roughness</h3>
-
 <p>
-Roughness is always relative to wavelength. For Sentinel-1, the radar wavelength is about \(5.6\) cm, so a surface that is smooth at meter scale may still be rough at centimeter scale.
+Here:
 </p>
 
 <ul>
-  <li>smooth surface \( \rightarrow \) mostly specular reflection \( \rightarrow \) weak return to the radar,</li>
-  <li>rough surface \( \rightarrow \) more diffuse scattering \( \rightarrow \) stronger return.</li>
+  <li><strong>γ<sup>0</sup></strong> = calibrated backscatter used as an explanatory variable,</li>
+  <li><strong>f</strong> = abstract relationship linking physical surface properties to the observed signal.</li>
+</ul>
+
+<h3>Roughness</h3>
+
+<p>
+Roughness is always relative to wavelength. For Sentinel-1, the radar wavelength is about 5.6 cm, so a surface that is smooth at meter scale may still be rough at centimeter scale.
+</p>
+
+<ul>
+  <li>smooth surface → mostly specular reflection → weak return to the radar,</li>
+  <li>rough surface → more diffuse scattering → stronger return.</li>
 </ul>
 
 <p>
@@ -1408,7 +1662,7 @@ Typical interpretations:
 <p>
 At the end of Level-1 processing, the result is not stored as one single image file.
 It is packaged as one complete <strong>SAFE product folder</strong>.
-This SAFE structure is the standard Sentinel packaging format: it contains the image data itself, the metadata, the calibration information, previews, and the file that describes how all of these pieces are linked together. :contentReference[oaicite:0]{index=0}
+This SAFE structure is the standard Sentinel packaging format: it contains the image data itself, the metadata, the calibration information, previews, and the file that describes how all of these pieces are linked together.
 </p>
 
 <p>
@@ -1426,7 +1680,7 @@ At the top level of that SAFE directory, the central file is:
 <p><code>manifest.safe</code></p>
 
 <p>
-This file is an XML manifest. It is the global entry point of the product: it lists the product metadata, references the measurement files, references the annotation files, and describes the internal organization of the package. In SAFE terminology, it contains things such as the metadata section and the data object section, which point to the physical files stored inside the product. :contentReference[oaicite:1]{index=1}
+This file is an XML manifest. It is the global entry point of the product: it lists the product metadata, references the measurement files, references the annotation files, and describes the internal organization of the package. In SAFE terminology, it contains things such as the metadata section and the data object section, which point to the physical files stored inside the product.
 </p>
 
 <hr>
@@ -1467,10 +1721,6 @@ For Level-1 products, the main types are especially:
   <li><code>GRD</code> = Ground Range Detected</li>
 </ul>
 
-<p>
-The final product identifier is derived from the packaged product itself and serves as a compact unique ID for that delivered SAFE product. The Sentinel-1 product naming convention and SAFE packaging structure are defined in the Copernicus Sentinel-1 product documentation. :contentReference[oaicite:2]{index=2}
-</p>
-
 <hr>
 
 <h4>Main folders inside the SAFE product</h4>
@@ -1498,17 +1748,13 @@ I can think of them like this:
   <li><code>support/</code> = schemas and support information used to validate or interpret the package</li>
 </ul>
 
-<p>
-This general SAFE organization is explicitly described in the Sentinel-1 product structure. :contentReference[oaicite:3]{index=3}
-</p>
-
 <hr>
 
 <h4>What is in the measurement folder</h4>
 
 <p>
 The actual radar image data is stored in <code>measurement/</code>.
-For Sentinel-1 Level-1, these measurement datasets are stored as <strong>GeoTIFF files</strong>. :contentReference[oaicite:4]{index=4}
+For Sentinel-1 Level-1, these measurement datasets are stored as <strong>GeoTIFF files</strong>.
 </p>
 
 <p>
@@ -1530,7 +1776,7 @@ So in practice:
 </ul>
 
 <p>
-For TOPSAR SLC products, there is typically one measurement file per swath and per polarization. GRD products are less fragmented because they are already detected and merged in a simpler image form. :contentReference[oaicite:5]{index=5}
+For TOPSAR SLC products, there is typically one measurement file per swath and per polarization. GRD products are less fragmented because they are already detected and merged in a simpler image form.
 </p>
 
 <hr>
@@ -1566,10 +1812,6 @@ So the idea is:
   <li>the annotation files explain the acquisition geometry, calibration, timing, and interpretation rules for those values.</li>
 </ul>
 
-<p>
-The Sentinel-1 product specification explicitly describes these annotation datasets and their role in product use, calibration, quality assessment, and post-processing. :contentReference[oaicite:6]{index=6}
-</p>
-
 <hr>
 
 <h4>Internal file names</h4>
@@ -1589,7 +1831,7 @@ So there are really two naming levels:
 </ul>
 
 <p>
-This means that when I identify a Sentinel-1 Level-1 product, the main external identifier is usually the SAFE folder name itself, while the internal files are the technical components referenced by <code>manifest.safe</code>. :contentReference[oaicite:7]{index=7}
+This means that when I identify a Sentinel-1 Level-1 product, the main external identifier is usually the SAFE folder name itself, while the internal files are the technical components referenced by <code>manifest.safe</code>.
 </p>
 
 <hr>
@@ -1614,7 +1856,7 @@ When I open a Level-1 product, the metadata I usually care about first is:
 </ul>
 
 <p>
-So the product name already tells me a lot before I even open the annotation files, and then the XML metadata refines everything needed for actual processing. :contentReference[oaicite:8]{index=8}
+So the product name already tells me a lot before I even open the annotation files, and then the XML metadata refines everything needed for actual processing.
 </p>
 
 <hr>
@@ -1636,5 +1878,5 @@ So at the end of Level-1, the data is stored like this:
 </ul>
 
 <p>
-So the final Level-1 result is not just “an image”, but really a structured radar product with both the measurements and everything needed to interpret them correctly. :contentReference[oaicite:9]{index=9}
+So the final Level-1 result is not just “an image”, but really a structured radar product with both the measurements and everything needed to interpret them correctly.
 </p>
